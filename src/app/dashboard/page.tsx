@@ -42,7 +42,7 @@ function Meter({ label, used, limit }: { label: string; used: number; limit: num
         </span>
       </div>
       {!big && (
-        <div className="mt-1 h-2 overflow-hidden rounded-[4px] bg-[#171717]">
+        <div className="mt-1 h-2 overflow-hidden bg-[#171717]">
           <div className={`h-full ${color}`} style={{ width: `${pct}%` }} />
         </div>
       )}
@@ -66,8 +66,21 @@ export default async function DashboardPage() {
   const plan = effectivePlan(org);
   const limits = PLAN_LIMITS[plan];
 
-  const [held, checks, usage, flagged, events, attention, llp, heldParts, safetyAll, expiring, quarantine, fleetCount] =
-    await Promise.all([
+  const [
+    held,
+    checks,
+    usage,
+    flagged,
+    events,
+    attention,
+    llp,
+    heldParts,
+    safetyAll,
+    expiring,
+    quarantine,
+    fleetCount,
+    vendorCount,
+  ] = await Promise.all([
       prisma.part.count({ where: { currentOrgId: org.id, scrapped: false } }),
       prisma.certificateCheck.count({ where: mine }),
       getUsage(org.id),
@@ -92,7 +105,32 @@ export default async function DashboardPage() {
       safeComplianceDueCount(org.id),
       safeQuarantineCount(org.id),
       prisma.aircraft.count({ where: { organizationId: org.id } }),
+      prisma.approvedVendor.count({ where: { organizationId: org.id } }),
     ]);
+
+  const onboarding = [
+    {
+      done: Boolean(org.signingKeyConfirmedAt),
+      label: "Set up signing key",
+      href: "/dashboard/setup",
+    },
+    {
+      done: checks > 0,
+      label: "Run first certificate check",
+      href: "/dashboard/check",
+    },
+    {
+      done: held > 0 || events.length > 0,
+      label: "Register first part",
+      href: "/dashboard/parts/new",
+    },
+    {
+      done: vendorCount > 0,
+      label: "Add approved vendors",
+      href: "/dashboard/settings/avl",
+    },
+  ];
+  const showOnboarding = onboarding.some((s) => !s.done);
 
   const heldNorm = new Set(heldParts.map((p) => normPN(p.partNumber)));
   const safetyAlerts = safetyAll
@@ -127,6 +165,32 @@ export default async function DashboardPage() {
           </div>
         }
       />
+
+      {showOnboarding && (
+        <Card className="space-y-3">
+          <h2 className="text-sm font-semibold text-white">Getting started</h2>
+          <ol className="space-y-2 text-sm">
+            {onboarding.map((step, i) => (
+              <li key={step.href} className="flex items-center justify-between gap-3">
+                <span className={step.done ? "text-[#8d877e] line-through" : "text-[#c8c2b8]"}>
+                  {i + 1}. {step.label}
+                </span>
+                {!step.done ? (
+                  <Link href={step.href} className="text-[11px] uppercase tracking-[0.16em] text-[#c4893a] hover:underline">
+                    Start
+                  </Link>
+                ) : (
+                  <span className="text-[11px] uppercase tracking-[0.16em] text-[#1f6b47]">Done</span>
+                )}
+              </li>
+            ))}
+          </ol>
+          <p className="text-xs text-[#8d877e]">
+            Demo PDF for certificate checks:{" "}
+            <code className="font-mono">test-data/cert-good.pdf</code>
+          </p>
+        </Card>
+      )}
 
       <SafetyMonitorBanner alerts={safetyAlerts} />
 

@@ -175,8 +175,8 @@ export function PricingMatrix({
                 setSelected(t.id);
               }}
               className={`relative flex flex-col gap-4 border-b border-[#3d3d3d] p-6 text-left transition-colors last:border-b-0 md:border-b-0 md:border-r md:last:border-r-0 ${
-                t.highlight ? "bg-[#141210] before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-[#c4893a]" : "bg-[#0a0a0a]"
-              } ${selected === t.id ? "bg-[#171717]" : "hover:bg-[#141414]"}`}
+ t.highlight ?"bg-[#141210] before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-[#c4893a]" :"bg-[#0a0a0a]"
+ } ${selected === t.id ?"bg-[#171717]" :"hover:bg-[#141414]"}`}
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
@@ -184,7 +184,7 @@ export function PricingMatrix({
                   <p className="mt-2 text-xs leading-relaxed text-[#c8c2b8]">{t.note}</p>
                 </div>
                 {isCurrent && (
-                  <span className="shrink-0 rounded-[4px] border border-[#1F6B47] bg-[#14281F] px-2 py-0.5 text-[10px] font-semibold text-white">
+                  <span className="shrink-0 border border-[#1F6B47] bg-[#14281F] px-2 py-0.5 text-[10px] font-semibold text-white">
                     CURRENT
                   </span>
                 )}

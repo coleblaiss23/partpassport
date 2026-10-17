@@ -71,7 +71,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
 
  <section
  className={`border p-4 ${
- flags.length ? "border-[#B45309] bg-[#1C1408]" : "border-[#1F6B47] bg-[#14281F]"
+ flags.length ?"border-[#B45309] bg-[#1C1408]" :"border-[#1F6B47] bg-[#14281F]"
  }`}
  >
  <h2 className="font-semibold">
@@ -110,8 +110,8 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
  <td
  className={`p-2 ${
  String(k).includes("Part") || String(k).includes("Serial") || String(k).includes("Tracking")
- ? "pp-track"
- : ""
+ ?"pp-track"
+ :""
  }`}
  >
  {v == null || v === "" ? "not found" : String(v)}

@@ -64,15 +64,15 @@ export default function PipelineSection() {
               >
                 <p
                   className={`pp-track text-[11px] uppercase tracking-[0.32em] transition-colors ${
-                    on ? "text-[#c4893a]" : "text-[#8d877e]"
-                  }`}
+ on ?"text-[#c4893a]" :"text-[#8d877e]"
+ }`}
                 >
                   0{i + 1} / 04
                 </p>
                 <h2
                   className={`mt-5 max-w-xl text-4xl leading-[0.95] transition-colors sm:text-5xl md:text-6xl ${
-                    on ? "text-[#f4f1ea]" : "text-[#3d3d3d]"
-                  }`}
+ on ?"text-[#f4f1ea]" :"text-[#3d3d3d]"
+ }`}
                 >
                   {chapter.title}
                 </h2>

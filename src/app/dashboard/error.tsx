@@ -18,7 +18,7 @@ export default function DashboardError({
         <code className="pp-track text-white">npm run dev</code>.
       </p>
       {process.env.NODE_ENV === "development" && error.message && (
-        <p className="break-all rounded-[4px] border border-[#9F1239] bg-[#1A0A10] px-3 py-2 text-left text-xs text-[#FFE4E6]">
+        <p className="break-all border border-[#9F1239] bg-[#1A0A10] px-3 py-2 text-left text-xs text-[#FFE4E6]">
           {error.message}
         </p>
       )}

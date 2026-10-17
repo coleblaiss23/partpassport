@@ -253,7 +253,7 @@ export function AdminTutorialsPanel() {
                   </button>
                   <button
                     type="button"
-                    className="rounded-[4px] border border-[#9F1239] px-3 py-2 text-sm text-[#FFE4E6]"
+                    className="border border-[#9F1239] px-3 py-2 text-sm text-[#FFE4E6]"
                     onClick={() => remove(v.id)}
                   >
                     Delete

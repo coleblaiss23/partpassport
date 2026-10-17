@@ -78,6 +78,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <Link href="/pricing" className="hover:text-[#f4f1ea]">
                   Pricing
                 </Link>
+                <Link href="/how-signing-works" className="hover:text-[#f4f1ea]">
+                  How signing works
+                </Link>
                 <Link href="/login" className="hover:text-[#f4f1ea]">
                   Login
                 </Link>

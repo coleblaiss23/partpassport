@@ -103,7 +103,7 @@ export default function Home() {
             {FLOOR.map((item, i) => (
               <div
                 key={item.k}
-                className={`px-6 py-8 ${i > 0 ? "border-t border-[#2c2c2c] md:border-l md:border-t-0" : ""}`}
+                className={`px-6 py-8 ${i > 0 ?"border-t border-[#2c2c2c] md:border-l md:border-t-0" :""}`}
               >
                 <p className="pp-track text-[11px] tracking-[0.22em] text-[#c4893a]">{item.k}</p>
                 <h2 className="mt-4 text-3xl text-[#f4f1ea]">{item.t}</h2>

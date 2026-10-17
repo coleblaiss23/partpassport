@@ -52,7 +52,7 @@ export default function ApiKeysPage() {
  {fresh && (
  <Card className="space-y-2 border-[#1F6B47]">
  <p className="text-sm font-medium text-white">New key &ldquo;{fresh.name}&rdquo;. Copy it now, it won&apos;t be shown again.</p>
- <code className="block break-all rounded bg-[#0a0a0a] p-3 font-mono text-xs text-white">{fresh.key}</code>
+ <code className="block break-all bg-[#0a0a0a] p-3 font-mono text-xs text-white">{fresh.key}</code>
  <button className={btnSecondary} onClick={() => { navigator.clipboard.writeText(fresh.key); setCopied(true); }}>{copied ? "Copied" : "Copy key"}</button>
  </Card>
  )}

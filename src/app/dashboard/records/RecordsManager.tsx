@@ -60,7 +60,7 @@ export function RecordsManager({
  value={clearConfirm}
  onChange={(e) => setClearConfirm(e.target.value)}
  placeholder='Type DELETE CHECKS'
- className="rounded border border-[#3d3d3d] bg-[#111111] px-2 py-1 text-xs text-white"
+ className="border border-[#3d3d3d] bg-[#111111] px-2 py-1 text-xs text-white"
  />
  <button
  type="button"
@@ -79,7 +79,7 @@ export function RecordsManager({
  {checks.length === 0 ? (
  <p className="text-sm text-[#c8c2b8]">No certificate checks yet.</p>
  ) : (
- <ul className="divide-y divide-[#2c2c2c] rounded border border-[#2c2c2c]">
+ <ul className="divide-y divide-[#2c2c2c] border border-[#2c2c2c]">
  {checks.map((c) => (
  <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
  <div>
@@ -113,7 +113,7 @@ export function RecordsManager({
  {parts.length === 0 ? (
  <p className="text-sm text-[#c8c2b8]">No parts in custody.</p>
  ) : (
- <ul className="divide-y divide-[#2c2c2c] rounded border border-[#2c2c2c]">
+ <ul className="divide-y divide-[#2c2c2c] border border-[#2c2c2c]">
  {parts.map((p) => (
  <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
  <div>

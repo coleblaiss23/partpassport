@@ -64,11 +64,11 @@ function NavLink({
     <Link
       href={href}
       onClick={onClick}
-      className={`${block ? "block px-3 py-2.5 " : "px-3 py-2 "}text-[13px] tracking-wide transition-colors ${
-        active
-          ? "text-[#f4f1ea] shadow-[inset_0_-1px_0_0_#c4893a]"
-          : "text-[#c8c2b8] hover:text-[#f4f1ea]"
-      }`}
+      className={`${block ?"block px-3 py-2.5" :"px-3 py-2"}text-[13px] tracking-wide transition-colors ${
+ active
+ ?"text-[#f4f1ea] shadow-[inset_0_-1px_0_0_#c4893a]"
+ :"text-[#c8c2b8] hover:text-[#f4f1ea]"
+ }`}
     >
       {label}
     </Link>
@@ -118,7 +118,7 @@ export default function Navbar() {
         className="flex items-center gap-2 px-2 py-1.5 text-sm text-[#c8c2b8] transition-colors hover:text-[#f4f1ea]"
       >
         <span
-          className={`h-1.5 w-1.5 ${v.unlocked ? "bg-[#1F6B47]" : "bg-[#c4893a]"}`}
+          className={`h-1.5 w-1.5 ${v.unlocked ?"bg-[#1F6B47]" :"bg-[#c4893a]"}`}
           aria-hidden
         />
         <span className="max-w-[9rem] truncate text-[#f4f1ea]">{v.org!.name}</span>
@@ -141,10 +141,10 @@ export default function Navbar() {
               role="menuitem"
               onClick={() => setAcctOpen(false)}
               className={`block px-4 py-2 text-sm ${
-                linkActive(path, l.href)
-                  ? "text-[#f4f1ea]"
-                  : "text-[#c8c2b8] hover:bg-[#171717] hover:text-[#f4f1ea]"
-              }`}
+ linkActive(path, l.href)
+ ?"text-[#f4f1ea]"
+ :"text-[#c8c2b8] hover:bg-[#171717] hover:text-[#f4f1ea]"
+ }`}
             >
               {l.label}
             </Link>
@@ -203,10 +203,10 @@ export default function Navbar() {
         aria-haspopup="menu"
         onClick={() => setToolsOpen((o) => !o)}
         className={`px-3 py-2 text-[13px] tracking-wide transition-colors ${
-          toolsActive || toolsOpen
-            ? "text-[#f4f1ea] shadow-[inset_0_-1px_0_0_#c4893a]"
-            : "text-[#c8c2b8] hover:text-[#f4f1ea]"
-        }`}
+ toolsActive || toolsOpen
+ ?"text-[#f4f1ea] shadow-[inset_0_-1px_0_0_#c4893a]"
+ :"text-[#c8c2b8] hover:text-[#f4f1ea]"
+ }`}
       >
         Tools
         <span className="ml-1 text-[#8d877e]" aria-hidden>
@@ -225,10 +225,10 @@ export default function Navbar() {
               role="menuitem"
               onClick={() => setToolsOpen(false)}
               className={`block px-4 py-2 text-sm ${
-                linkActive(path, l.href)
-                  ? "text-[#f4f1ea]"
-                  : "text-[#c8c2b8] hover:bg-[#171717] hover:text-[#f4f1ea]"
-              }`}
+ linkActive(path, l.href)
+ ?"text-[#f4f1ea]"
+ :"text-[#c8c2b8] hover:bg-[#171717] hover:text-[#f4f1ea]"
+ }`}
             >
               {l.label}
             </Link>

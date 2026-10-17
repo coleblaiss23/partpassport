@@ -80,7 +80,7 @@ export function CustodyBoard({ initial }: { initial: CustodyPart[] }) {
                             type="button"
                             disabled={pending}
                             onClick={() => setStatus(p.id, s.id)}
-                            className="rounded-[4px] border border-[#3d3d3d] px-2 py-0.5 text-[10px] text-[#c8c2b8] hover:border-[#c8c2b8] hover:text-white"
+                            className="border border-[#3d3d3d] px-2 py-0.5 text-[10px] text-[#c8c2b8] hover:border-[#c8c2b8] hover:text-white"
                           >
                             → {s.label}
                           </button>
@@ -232,7 +232,7 @@ export function ComplianceManager({
             <p className="text-sm text-[#c8c2b8]">No trackers yet.</p>
           </Card>
         ) : (
-          <div className="overflow-hidden rounded-[4px] border border-[#2c2c2c]">
+          <div className="overflow-hidden border border-[#2c2c2c]">
             <table className="w-full text-sm">
               <thead className="bg-[#111111] text-left text-xs uppercase tracking-wider text-[#8d877e]">
                 <tr>

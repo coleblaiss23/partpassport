@@ -177,7 +177,7 @@ export function AuditShareManager({
             <p className="text-sm text-[#c8c2b8]">No share links yet.</p>
           </Card>
         ) : (
-          <div className="overflow-hidden rounded-[4px] border border-[#2c2c2c]">
+          <div className="overflow-hidden border border-[#2c2c2c]">
             <table className="w-full text-sm">
               <thead className="bg-[#111111] text-left text-xs uppercase tracking-wider text-[#8d877e]">
                 <tr>

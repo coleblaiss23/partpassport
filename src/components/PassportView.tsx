@@ -96,7 +96,7 @@ export default function PassportView({
  {r.isLifeLimited && (
  <div
  className={
- life.expired ? bannerFail : life.approaching ? bannerWarn : "rounded-[4px] border border-[#2c2c2c] bg-[#111111] p-4"
+ life.expired ? bannerFail : life.approaching ? bannerWarn : " border border-[#2c2c2c] bg-[#111111] p-4"
  }
  >
  <p className="text-sm font-medium text-white">Component genealogy / life limits</p>
@@ -181,10 +181,10 @@ export default function PassportView({
  <details
  key={e.id}
  open={e.id === broken}
- className={`group rounded-[4px] border px-3 py-2 ${
+ className={`group border px-3 py-2 ${
  e.id === broken
- ? "border-[#9F1239] bg-[#1A0A10]"
- : "border-[#2c2c2c] bg-[#0a0a0a]"
+ ?"border-[#9F1239] bg-[#1A0A10]"
+ :"border-[#2c2c2c] bg-[#0a0a0a]"
  }`}
  >
  <summary className="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 text-sm">
@@ -202,7 +202,7 @@ export default function PassportView({
  </summary>
  <dl className="mt-3 space-y-2 text-xs">
  {e.id === broken && (
- <div className="rounded-[4px] border border-[#9F1239] bg-[#1A0A10] p-2 text-[#FFE4E6]">
+ <div className="border border-[#9F1239] bg-[#1A0A10] p-2 text-[#FFE4E6]">
  This is the first event that fails verification.
  </div>
  )}

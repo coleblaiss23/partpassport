@@ -46,7 +46,7 @@ export default function RequestForm({ source }: { source?: string }) {
  </Field>
  <Field label="Anything we should know?"><textarea className={inputCls} rows={3} value={f.message} onChange={set("message")} /></Field>
  <input type="text" name="website" tabIndex={-1} autoComplete="off" value={f.website} onChange={set("website")} className="hidden" aria-hidden />
- {err && <p className="rounded-[4px] border border-[#9F1239] bg-[#1A0A10] p-3 text-sm text-[#FFE4E6]">{err}</p>}
+ {err && <p className="border border-[#9F1239] bg-[#1A0A10] p-3 text-sm text-[#FFE4E6]">{err}</p>}
  <button className={btnPrimary} disabled={state === "busy"}>{state === "busy" ? "Sending…" : "Request access"}</button>
  </form>
  </Card>

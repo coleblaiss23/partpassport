@@ -103,7 +103,7 @@ export function Stat({
   return (
     <Card>
       <p className="text-[11px] uppercase tracking-[0.16em] text-[#8d877e]">{label}</p>
-      <p className={`pp-track mt-2 text-3xl ${tone === "amber" ? "text-[#c4893a]" : "text-[#f4f1ea]"}`}>
+      <p className={`pp-track mt-2 text-3xl ${tone ==="amber" ?"text-[#c4893a]" :"text-[#f4f1ea]"}`}>
         {value}
       </p>
       {sub ? <p className="mt-1 text-xs text-[#8d877e]">{sub}</p> : null}

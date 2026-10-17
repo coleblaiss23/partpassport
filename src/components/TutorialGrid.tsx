@@ -45,7 +45,7 @@ export function TutorialVideoCard({ video }: { video: TutorialCard }) {
             disabled={!src}
             className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#111111] text-center disabled:cursor-default"
           >
-            <span className="flex h-12 w-12 items-center justify-center rounded-[4px] border border-[#3d3d3d] bg-[#0a0a0a] text-white">
+            <span className="flex h-12 w-12 items-center justify-center border border-[#3d3d3d] bg-[#0a0a0a] text-white">
               ▶
             </span>
             <span className="px-4 text-xs text-[#8d877e]">

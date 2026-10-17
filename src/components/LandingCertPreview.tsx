@@ -24,7 +24,7 @@ function StatusChip({
  : "border-[#B45309] bg-[#B45309] text-white";
  return (
  <span
- className={`inline-flex items-center gap-1.5 rounded-[4px] border px-2 py-0.5 pp-track text-[10px] font-semibold tracking-wide ${cls}`}
+ className={`inline-flex items-center gap-1.5 border px-2 py-0.5 pp-track text-[10px] font-semibold tracking-wide ${cls}`}
  >
  {children}
  </span>

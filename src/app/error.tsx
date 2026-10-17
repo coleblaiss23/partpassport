@@ -24,7 +24,7 @@ export default function ErrorPage({
         picks up the latest client.
       </p>
       {detail && (
-        <p className="break-all rounded-[4px] border border-[#2c2c2c] bg-[#111111] px-3 py-2 text-left text-xs text-[#8d877e]">
+        <p className="break-all border border-[#2c2c2c] bg-[#111111] px-3 py-2 text-left text-xs text-[#8d877e]">
           {detail}
         </p>
       )}

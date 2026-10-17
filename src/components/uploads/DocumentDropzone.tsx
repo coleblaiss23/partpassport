@@ -71,9 +71,9 @@ export function DocumentDropzone({
           setDrag(false);
           onFiles(e.dataTransfer.files);
         }}
-        className={`rounded-[4px] border border-dashed p-8 text-center transition ${
-          drag ? "border-[#c8c2b8] bg-[#171717]" : "border-[#2c2c2c] bg-[#111111]"
-        }`}
+        className={`border border-dashed p-8 text-center transition ${
+ drag ?"border-[#c8c2b8] bg-[#171717]" :"border-[#2c2c2c] bg-[#111111]"
+ }`}
       >
         <p className="text-sm font-medium text-white">
           Drop scanned logbook or maintenance invoice

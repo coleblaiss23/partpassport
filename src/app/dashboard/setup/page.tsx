@@ -122,7 +122,7 @@ export default function SetupPage() {
         {([1, 2, 3] as Step[]).map((s) => (
           <li
             key={s}
-            className={`border px-2 py-1 ${step === s ? "border-[#c4893a] text-[#c4893a]" : "border-[#2c2c2c]"}`}
+            className={`border px-2 py-1 ${step === s ?"border-[#c4893a] text-[#c4893a]" :"border-[#2c2c2c]"}`}
           >
             Step {s}
           </li>

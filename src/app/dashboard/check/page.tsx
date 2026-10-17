@@ -130,9 +130,9 @@ export default function ScannerPage() {
  const banner = ai && (
  <div
  className={`border p-3 text-sm ${
- ai.mode === "anthropic" || ai.mode === "local"
- ? "border-[#1F6B47] bg-[#14281F] text-white"
- : "border-[#9F1239] bg-[#1A0A10] text-[#FFE4E6]"
+ ai.mode ==="anthropic" || ai.mode ==="local"
+ ?"border-[#1F6B47] bg-[#14281F] text-white"
+ :"border-[#9F1239] bg-[#1A0A10] text-[#FFE4E6]"
  }`}
  >
  {ai.message}
@@ -175,7 +175,7 @@ export default function ScannerPage() {
  addFiles(e.dataTransfer.files);
  }}
  className={`flex cursor-pointer flex-col items-center justify-center gap-1 border-2 border-dashed p-8 text-center transition ${
- drag ? "border-[#1F6B47] bg-[#14281F]" : "border-[#2c2c2c] hover:border-[#c8c2b8]"
+ drag ?"border-[#1F6B47] bg-[#14281F]" :"border-[#2c2c2c] hover:border-[#c8c2b8]"
  }`}
  >
  <span className="font-medium text-white">Drop PDFs here or click to browse</span>
@@ -199,7 +199,7 @@ export default function ScannerPage() {
  key={i.id}
  onClick={() => setSel(i.id)}
  className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm ${
- i.id === sel ? "bg-[#171717]" : "hover:bg-[#0a0a0a]"
+ i.id === sel ?"bg-[#171717]" :"hover:bg-[#0a0a0a]"
  }`}
  >
  <span className="truncate text-white">{i.file.name}</span>
@@ -265,8 +265,8 @@ export default function ScannerPage() {
  <section
  className={`border p-4 ${
  r.redFlags.length
- ? "border-[#B45309] bg-[#1C1408]"
- : "border-[#1F6B47] bg-[#14281F]"
+ ?"border-[#B45309] bg-[#1C1408]"
+ :"border-[#1F6B47] bg-[#14281F]"
  }`}
  >
  <h2 className="font-medium text-white">
@@ -293,13 +293,13 @@ export default function ScannerPage() {
  <td className="w-44 p-3 text-[#c8c2b8]">{l}</td>
  <td
  className={`p-3 ${
- k === "partNumber" || k === "serial" || k === "trackingNumber" || k === "approvalNumber"
- ? "pp-track"
- : ""
+ k ==="partNumber" || k ==="serial" || k ==="trackingNumber" || k ==="approvalNumber"
+ ?"pp-track"
+ :""
  } ${
- r.extracted[k] == null || r.extracted[k] === ""
- ? "text-[#FFE4E6]"
- : "text-white"
+ r.extracted[k] == null || r.extracted[k] ===""
+ ?"text-[#FFE4E6]"
+ :"text-white"
  }`}
  >
  {show(r.extracted[k])}

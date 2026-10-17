@@ -362,7 +362,7 @@ export function AvlManager({ initialVendors }: { initialVendors: Vendor[] }) {
             </p>
           </Card>
         ) : (
-          <div className="overflow-hidden rounded-[4px] border border-[#2c2c2c]">
+          <div className="overflow-hidden border border-[#2c2c2c]">
             <table className="w-full text-sm">
               <thead className="bg-[#111111] text-left text-xs uppercase tracking-wider text-[#8d877e]">
                 <tr>
@@ -380,8 +380,8 @@ export function AvlManager({ initialVendors }: { initialVendors: Vendor[] }) {
                     <td className="pp-track px-4 py-3 text-[#c8c2b8]">{v.certificateNumber}</td>
                     <td
                       className={`px-4 py-3 ${
-                        expired(v.expiresAt) ? "text-[#FFE4E6]" : "text-[#c8c2b8]"
-                      }`}
+ expired(v.expiresAt) ?"text-[#FFE4E6]" :"text-[#c8c2b8]"
+ }`}
                     >
                       {fmtDate(v.expiresAt)}
                       {expired(v.expiresAt) ? " · expired" : ""}
@@ -410,7 +410,7 @@ export function AvlManager({ initialVendors }: { initialVendors: Vendor[] }) {
           <h2 className="text-lg font-medium text-[#c8c2b8]">
             Inactive <span className="text-[#8d877e]">({inactive.length})</span>
           </h2>
-          <div className="overflow-hidden rounded-[4px] border border-[#2c2c2c]">
+          <div className="overflow-hidden border border-[#2c2c2c]">
             <table className="w-full text-sm opacity-60">
               <tbody className="divide-y divide-[#2c2c2c]">
                 {inactive.map((v) => (

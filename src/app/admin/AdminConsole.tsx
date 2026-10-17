@@ -80,11 +80,11 @@ function StatusDot({ ok, label }: { ok: boolean; label: string }) {
  return (
  <div className="flex items-center gap-2 border border-[#2c2c2c] bg-[#0a0a0a] px-3 py-2 text-xs">
  <span
- className={`h-2 w-2 ${ok ? "bg-[#1F6B47]" : "bg-[#9F1239]"}`}
+ className={`h-2 w-2 ${ok ?"bg-[#1F6B47]" :"bg-[#9F1239]"}`}
  aria-hidden
  />
  <span className="text-[#c8c2b8]">{label}</span>
- <span className={`pp-track ml-auto ${ok ? "text-[#1F6B47]" : "text-[#FFE4E6]"}`}>
+ <span className={`pp-track ml-auto ${ok ?"text-[#1F6B47]" :"text-[#FFE4E6]"}`}>
  {ok ? "OK" : "DOWN"}
  </span>
  </div>
@@ -315,8 +315,8 @@ export default function AdminConsole() {
  }}
  className={`px-3 py-2 text-sm ${
  tab === t.id
- ? "bg-[#171717] text-white"
- : "text-[#c8c2b8] hover:text-white"
+ ?"bg-[#171717] text-white"
+ :"text-[#c8c2b8] hover:text-white"
  }`}
  >
  {t.label}

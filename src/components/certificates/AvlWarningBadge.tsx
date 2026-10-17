@@ -28,7 +28,7 @@ export function AvlWarningBadge({
     return (
       <div
         className={
-          "inline-flex w-full items-center gap-3 rounded-[4px] border border-[#1F6B47] bg-[#14281F] " +
+          "inline-flex w-full items-center gap-3 border border-[#1F6B47] bg-[#14281F] " +
           sizeCls +
           " " +
           className
@@ -36,7 +36,7 @@ export function AvlWarningBadge({
         role="status"
         aria-label="AVL Pass"
       >
-        <span className="shrink-0 rounded-[4px] border border-white bg-[#1F6B47] px-2 py-0.5 text-[11px] font-bold tracking-wider text-white">
+        <span className="shrink-0 border border-white bg-[#1F6B47] px-2 py-0.5 text-[11px] font-bold tracking-wider text-white">
           AVL PASS
         </span>
         <span className="font-medium text-white">
@@ -57,13 +57,13 @@ export function AvlWarningBadge({
 
   return (
     <div
-      className={`inline-flex w-full items-start gap-3 rounded-[4px] border ${shell} ${sizeCls} ${className}`}
+      className={`inline-flex w-full items-start gap-3 border ${shell} ${sizeCls} ${className}`}
       role="alert"
       aria-label={isAmber ? "AVL Warning" : "AVL Fail"}
       title={warning ?? "Vendor not found on current Approved Vendor List"}
     >
       <span
-        className={`shrink-0 rounded-[4px] border px-2 py-0.5 text-[11px] font-bold tracking-wider ${chip}`}
+        className={`shrink-0 border px-2 py-0.5 text-[11px] font-bold tracking-wider ${chip}`}
       >
         {isAmber ? "AVL WARN" : "AVL FAIL"}
       </span>

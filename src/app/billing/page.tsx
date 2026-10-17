@@ -1,7 +1,8 @@
 import { getSessionOrg } from "@/lib/sessionOrg";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { Card, PageHeader } from "@/components/ui";
+import { Card } from "@/components/ui";
+import { PageShell } from "@/components/PageShell";
 import BillingButton from "@/components/BillingButton";
 import { PricingMatrix } from "@/components/PricingMatrix";
 import {
@@ -54,15 +55,14 @@ export default async function BillingPage({
         : null;
 
   return (
-    <main className="mx-auto max-w-5xl space-y-8 px-4 py-10">
-      <PageHeader
-        title="Billing"
-        subtitle={`Plan for ${organization.name} · ${limits.checks.toLocaleString()} checks / month`}
-        actions={
-          plan !== "STARTER" && !mock && stripeReady ? <BillingButton /> : undefined
-        }
-      />
-
+    <PageShell
+      eyebrow="Account"
+      title="Billing"
+      subtitle={`Plan for ${organization.name} · ${limits.checks.toLocaleString()} checks / month`}
+      actions={
+        plan !== "STARTER" && !mock && stripeReady ? <BillingButton /> : undefined
+      }
+    >
       {trialLabel && (
         <p className="border border-[#c4893a] bg-[#1c1408] px-3 py-2 text-sm text-[#ffedd5]">
           {trialLabel}. Card on file — you won&apos;t be charged until the trial ends. Cancel
@@ -107,6 +107,6 @@ export default async function BillingPage({
       </Card>
 
       <DeleteOrganizationSection orgName={organization.name} />
-    </main>
+    </PageShell>
   );
 }

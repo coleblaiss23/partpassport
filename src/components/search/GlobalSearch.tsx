@@ -103,7 +103,7 @@ export function GlobalSearch({ compact }: { compact?: boolean }) {
   }
 
   return (
-    <div ref={wrapRef} className={`relative ${compact ? "w-full max-w-xs" : "w-full max-w-md"}`}>
+    <div ref={wrapRef} className={`relative ${compact ?"w-full max-w-xs" :"w-full max-w-md"}`}>
       <form onSubmit={onSubmit}>
         <input
           className={inputCls}

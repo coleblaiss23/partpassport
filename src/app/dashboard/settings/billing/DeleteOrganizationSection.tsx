@@ -40,11 +40,11 @@ export function DeleteOrganizationSection({ orgName }: { orgName: string }) {
  type="text"
  value={confirmName}
  onChange={(e) => setConfirmName(e.target.value)}
- className="w-full rounded border border-[#3d3d3d] bg-[#111111] px-3 py-2 text-sm text-white"
+ className="w-full border border-[#3d3d3d] bg-[#111111] px-3 py-2 text-sm text-white"
  placeholder={orgName}
  />
  {err && <p className="text-xs text-[#FFE4E6]">{err}</p>}
- <button type="submit" disabled={busy || confirmName !== orgName} className="rounded bg-[#9F1239] px-4 py-2 text-sm text-white hover:bg-[#9F1239] disabled:opacity-50">
+ <button type="submit" disabled={busy || confirmName !== orgName} className="bg-[#9F1239] px-4 py-2 text-sm text-white hover:bg-[#9F1239] disabled:opacity-50">
  {busy ? "Deleting..." : "Delete Organization"}
  </button>
  </form>
