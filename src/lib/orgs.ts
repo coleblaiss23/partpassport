@@ -6,6 +6,7 @@ import { normalizePlanId, type PlanId } from "./planLimits";
 
 export type CreateOrgOptions = {
   faaCertNumber?: string | null;
+  contactEmail?: string | null;
   /** When true (admin / CLI), API key + private key are returned once and signing is confirmed. */
   withSecrets?: boolean;
 };
@@ -44,6 +45,8 @@ export async function createOrgWithKeys(
   const { publicKey, privateKey } = generateKeypair();
   const normalized = normalizePlanId(plan);
 
+  const contactEmail = opts.contactEmail?.trim().toLowerCase() || null;
+
   if (withSecrets) {
     const apiKey = newApiKey();
     const org = await prisma.organization.create({
@@ -52,6 +55,7 @@ export async function createOrgWithKeys(
         plan: normalized,
         publicKey,
         faaCertNumber: opts.faaCertNumber ?? null,
+        contactEmail,
         trialEndsAt: null,
         signingKeyConfirmedAt: new Date(),
         apiKeys: {
@@ -68,6 +72,7 @@ export async function createOrgWithKeys(
       plan: normalized,
       publicKey, // placeholder until browser setup replaces it
       faaCertNumber: opts.faaCertNumber ?? null,
+      contactEmail,
       trialEndsAt: null,
       signingKeyConfirmedAt: null,
     },

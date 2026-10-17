@@ -7,6 +7,9 @@ import { rateLimit } from "@/lib/rateLimit";
 import { gate, globalChecksToday } from "@/lib/usage";
 import { orgFromRequest, unauthorized } from "@/lib/api";
 
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
 const MAX_BYTES = 10 * 1024 * 1024;
 const err = (status: number, error: string, extra: object = {}) =>
  NextResponse.json({ error, ...extra }, { status });

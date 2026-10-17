@@ -183,8 +183,11 @@ export default function Navbar() {
       <Link href="/pricing" className="px-3 py-2 text-[13px] tracking-wide text-[#c8c2b8] transition-colors hover:text-[#f4f1ea]">
         Pricing
       </Link>
+      <Link href="/login" className="px-3 py-2 text-[13px] tracking-wide text-[#c8c2b8] transition-colors hover:text-[#f4f1ea]">
+        Login
+      </Link>
       <Link href="/connect" className="px-3 py-2 text-[13px] tracking-wide text-[#c8c2b8] transition-colors hover:text-[#f4f1ea]">
-        Sign in
+        Connect
       </Link>
       <Link href="/request-access" className={btnPrimary}>
         Request access

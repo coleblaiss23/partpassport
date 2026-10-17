@@ -14,6 +14,7 @@ function SignupForm() {
   const plan = normalizePlanId(searchParams.get("plan"));
   const planName = DEFAULT_LIMITS[plan].name;
   const [companyName, setCompanyName] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
 
@@ -47,7 +48,11 @@ function SignupForm() {
       const r = await fetch("/api/billing/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ companyName: trimmed, plan }),
+        body: JSON.stringify({
+          companyName: trimmed,
+          plan,
+          contactEmail: contactEmail.trim(),
+        }),
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.url) {
@@ -87,6 +92,18 @@ function SignupForm() {
             value={companyName}
             onChange={(e) => setCompanyName(e.target.value)}
             autoFocus
+            disabled={busy}
+          />
+        </div>
+        <div className="space-y-1">
+          <label className="text-xs font-medium text-[#c8c2b8]">Work email</label>
+          <input
+            className={inputCls}
+            type="email"
+            placeholder="quality@shop.example"
+            value={contactEmail}
+            onChange={(e) => setContactEmail(e.target.value)}
+            required
             disabled={busy}
           />
         </div>

@@ -27,6 +27,8 @@ function withSession(res: NextResponse, token: string | null) {
 export async function POST(request: Request) {
   const body = await request.json().catch(() => ({}));
   const companyName = typeof body?.companyName === "string" ? body.companyName.trim() : "";
+  const contactEmail =
+    typeof body?.contactEmail === "string" ? body.contactEmail.trim().toLowerCase() : "";
   const plan = normalizePlanId(typeof body?.plan === "string" ? body.plan : "PROFESSIONAL");
 
   let org = await orgFromRequest(request);
@@ -50,7 +52,10 @@ export async function POST(request: Request) {
       );
     }
     // Self-serve: placeholder key only. Real signing key is generated in the browser at /dashboard/setup.
-    const created = await createOrgWithKeys(companyName, "STARTER", { withSecrets: false });
+    const created = await createOrgWithKeys(companyName, "STARTER", {
+      withSecrets: false,
+      contactEmail: contactEmail || null,
+    });
     org = created.org;
     try {
       sessionToken = makeSession(org.id);

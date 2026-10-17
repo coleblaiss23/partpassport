@@ -6,6 +6,7 @@ import Link from "next/link";
 import { btnPrimary, btnSecondary, inputCls } from "@/components/ui";
 import type { PlanId } from "@/lib/planLimits";
 import { normalizePlanId } from "@/lib/planLimits";
+import { trackFunnel } from "@/lib/analytics";
 
 type Tier = {
   id: PlanId;
@@ -121,6 +122,7 @@ export function PricingMatrix({
   async function startCheckout(plan: PlanId) {
     setBusy(true);
     setErr("");
+    trackFunnel("checkout_started", { plan });
     try {
       const body: { plan: string; companyName?: string } = { plan };
       if (companyName.trim()) body.companyName = companyName.trim();

@@ -5,6 +5,7 @@ import { Instrument_Serif, JetBrains_Mono, Space_Grotesk } from "next/font/googl
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import { VaultProvider } from "@/components/VaultProvider";
+import { Analytics } from "@/components/Analytics";
 
 const serif = Instrument_Serif({
   subsets: ["latin"],
@@ -43,6 +44,10 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  // Draft, pending counsel review — company identity comes from env in production.
+  const company = process.env.NEXT_PUBLIC_COMPANY_NAME?.trim() || "PartPassport";
+  const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim();
+
   return (
     <html lang="en" className={`${serif.variable} ${grotesk.variable} ${mono.variable}`}>
       <body className="bg-[#0a0a0a] font-sans text-[#f4f1ea] antialiased">
@@ -57,10 +62,24 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   Cryptographic record integrity for release certificates and custody ledgers. Not an
                   airworthiness determination.
                 </p>
+                <p className="mt-3 text-xs text-[#8d877e]">
+                  {company}
+                  {contact ? (
+                    <>
+                      {" · "}
+                      <a href={`mailto:${contact}`} className="hover:text-[#c8c2b8]">
+                        {contact}
+                      </a>
+                    </>
+                  ) : null}
+                </p>
               </div>
               <nav className="flex flex-wrap gap-x-6 gap-y-2 text-[11px] uppercase tracking-[0.2em] text-[#c8c2b8]">
                 <Link href="/pricing" className="hover:text-[#f4f1ea]">
                   Pricing
+                </Link>
+                <Link href="/login" className="hover:text-[#f4f1ea]">
+                  Login
                 </Link>
                 <Link href="/legal" className="hover:text-[#f4f1ea]">
                   Legal
@@ -74,6 +93,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               </nav>
             </div>
           </footer>
+          <Analytics />
         </VaultProvider>
       </body>
     </html>
