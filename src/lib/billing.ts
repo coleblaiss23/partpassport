@@ -30,6 +30,38 @@ export function stripePriceIdForPlan(plan: PlanId): string | null {
   return process.env.STRIPE_PRICE_ENTERPRISE?.trim() || null;
 }
 
+/** Env → price-id map used to reverse-map Stripe subscription items to plans. */
+export type StripePriceIdMap = {
+  starter?: string | null;
+  professional?: string | null;
+  enterprise?: string | null;
+};
+
+export function stripePriceIdMapFromEnv(
+  env: NodeJS.ProcessEnv = process.env
+): StripePriceIdMap {
+  return {
+    starter: env.STRIPE_PRICE_STARTER?.trim() || null,
+    professional:
+      env.STRIPE_PRICE_PROFESSIONAL?.trim() ||
+      env.STRIPE_PRICE_PRO?.trim() ||
+      null,
+    enterprise: env.STRIPE_PRICE_ENTERPRISE?.trim() || null,
+  };
+}
+
+/** Reverse-map a Stripe price id to a plan. Returns undefined when unknown. */
+export function planFromPriceId(
+  priceId: string | null | undefined,
+  map: StripePriceIdMap
+): PlanId | undefined {
+  if (!priceId) return undefined;
+  if (map.starter && priceId === map.starter) return "STARTER";
+  if (map.professional && priceId === map.professional) return "PROFESSIONAL";
+  if (map.enterprise && priceId === map.enterprise) return "ENTERPRISE";
+  return undefined;
+}
+
 /**
  * Local / test billing without Stripe.
  * - Admin sandbox billingDevMock override (in-process)

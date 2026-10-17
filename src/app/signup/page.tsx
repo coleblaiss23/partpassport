@@ -1,8 +1,12 @@
 "use client";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Card, btnPrimary, inputCls } from "@/components/ui";
 import { DEFAULT_LIMITS, normalizePlanId } from "@/lib/planLimits";
+
+const SELF_SERVE =
+  process.env.NEXT_PUBLIC_SELF_SERVE === "1" ||
+  process.env.NEXT_PUBLIC_SELF_SERVE === "true";
 
 function SignupForm() {
   const router = useRouter();
@@ -12,6 +16,23 @@ function SignupForm() {
   const [companyName, setCompanyName] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+
+  useEffect(() => {
+    if (!SELF_SERVE) {
+      router.replace(`/request-access?plan=${plan.toLowerCase()}`);
+    }
+  }, [plan, router]);
+
+  if (!SELF_SERVE) {
+    return (
+      <Card className="w-full space-y-3 p-6 text-sm text-[#c8c2b8]">
+        <p>Redirecting to request access…</p>
+        <a href={`/request-access?plan=${plan.toLowerCase()}`} className="text-[#c4893a] hover:underline">
+          Continue to request access
+        </a>
+      </Card>
+    );
+  }
 
   async function handleSignup(e: React.FormEvent) {
     e.preventDefault();
@@ -52,8 +73,9 @@ function SignupForm() {
       <div className="space-y-2 text-center">
         <h1 className="text-xl font-semibold text-white">Create your organization</h1>
         <p className="text-sm text-[#c8c2b8]">
-          Get started on {planName} (${DEFAULT_LIMITS[plan].priceMonthly}/mo). Includes a 14-day
-          trial window.
+          Get started on {planName} (${DEFAULT_LIMITS[plan].priceMonthly}/mo). 14-day free
+          trial. Card required. You won&apos;t be charged until the trial ends. Cancel anytime in
+          Billing.
         </p>
       </div>
       <form onSubmit={handleSignup} className="space-y-4">

@@ -123,7 +123,7 @@ export default function Home() {
               Plans from $299<span className="text-[#8d877e]">/mo.</span>
             </h2>
             <p className="mt-6 max-w-md text-base text-[#c8c2b8]">
-              A 14-day trial starts when the organization is created. The ledger does not certify airworthiness.
+              14-day free trial. Card required. You won&apos;t be charged until the trial ends. Cancel anytime in Billing. The ledger does not certify airworthiness.
             </p>
             <div className="mt-10 flex flex-wrap gap-3">
               <Link href="/request-access" className={btnPrimary}>

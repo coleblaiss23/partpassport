@@ -87,6 +87,9 @@ model Organization {
   subStatus            String?
   currentPeriodEnd     DateTime?
   trialEndsAt          DateTime?
+  /// Set when the org's Ed25519 public key was confirmed (admin create or browser setup).
+  /// Null means the customer must finish /dashboard/setup before signing.
+  signingKeyConfirmedAt DateTime?
   /// Null = use plan default (STARTER=5, PROFESSIONAL/ENTERPRISE unlimited)
   maxAircraft          Int?
   /// Optional org-level feature overrides (JSON)

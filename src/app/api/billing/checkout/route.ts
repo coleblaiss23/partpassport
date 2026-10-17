@@ -8,6 +8,7 @@ import {
 } from "@/lib/billing";
 import { createOrgWithKeys } from "@/lib/orgs";
 import { normalizePlanId, type PlanId } from "@/lib/planLimits";
+import { selfServeEnabled } from "@/lib/selfServe";
 import { makeSession, SESSION_COOKIE, SESSION_MAX_AGE } from "@/lib/session";
 
 const cookieOpts = {
@@ -32,13 +33,24 @@ export async function POST(request: Request) {
   let sessionToken: string | null = null;
 
   if (!org) {
+    if (!selfServeEnabled()) {
+      return NextResponse.json(
+        {
+          error:
+            "Self-serve signup is closed. Request pilot access and we will provision your organization.",
+          requestAccess: true,
+        },
+        { status: 403 },
+      );
+    }
     if (!companyName || companyName.length < 2 || companyName.length > 120) {
       return NextResponse.json(
         { error: "Company name is required", needsCompanyName: true },
         { status: 401 },
       );
     }
-    const created = await createOrgWithKeys(companyName, "STARTER");
+    // Self-serve: placeholder key only. Real signing key is generated in the browser at /dashboard/setup.
+    const created = await createOrgWithKeys(companyName, "STARTER", { withSecrets: false });
     org = created.org;
     try {
       sessionToken = makeSession(org.id);
@@ -83,13 +95,17 @@ export async function POST(request: Request) {
     mode: "subscription",
     "line_items[0][price]": priceId,
     "line_items[0][quantity]": "1",
-    success_url: `${base}/dashboard?checkout=success`,
+    success_url: `${base}/dashboard/setup?checkout=success`,
     cancel_url: `${base}/pricing?checkout=cancel`,
     client_reference_id: org.id,
     "subscription_data[metadata][organizationId]": org.id,
     "subscription_data[metadata][plan]": plan,
     "metadata[plan]": plan,
   });
+  // First subscription only: 14-day trial (card required, charge after trial).
+  if (!org.stripeSubId) {
+    params.set("subscription_data[trial_period_days]", "14");
+  }
   if (org.stripeCustomerId) {
     params.set("customer", org.stripeCustomerId);
   } else {

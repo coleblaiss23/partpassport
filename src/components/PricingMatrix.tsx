@@ -24,12 +24,16 @@ export function PricingMatrix({
   mock,
   stripeReady,
   mode = "billing",
+  selfServe = process.env.NEXT_PUBLIC_SELF_SERVE === "1" ||
+    process.env.NEXT_PUBLIC_SELF_SERVE === "true",
 }: {
   currentPlan?: string | null;
   orgId?: string | null;
   mock?: boolean;
   stripeReady?: boolean;
   mode?: "billing" | "public";
+  /** When false (pilot launch), public CTAs go to request-access instead of checkout. */
+  selfServe?: boolean;
 }) {
   const router = useRouter();
   const current = normalizePlanId(currentPlan);
@@ -52,7 +56,7 @@ export function PricingMatrix({
         "Automated AD alerts",
         "Safety flag lookups",
         "Basic fleet tracking",
-        "14-day trial available",
+        "14-day free trial (card required)",
       ],
       cta: current === "STARTER" ? "current" : "checkout",
     },
@@ -239,6 +243,18 @@ export function PricingMatrix({
                   {sel.per ? <span className="text-sm font-normal text-[#c8c2b8]">{sel.per}</span> : null}
                 </span>
               </div>
+              {mode === "public" && !orgId && selfServe && (
+                <p className="mt-3 border-t border-[#2c2c2c] pt-3 text-xs leading-relaxed text-[#c8c2b8]">
+                  14-day free trial. Card required. You won&apos;t be charged until the trial ends.
+                  Cancel anytime in Billing.
+                </p>
+              )}
+              {mode === "public" && !orgId && !selfServe && (
+                <p className="mt-3 border-t border-[#2c2c2c] pt-3 text-xs leading-relaxed text-[#c8c2b8]">
+                  Pilot onboarding is sales-led. Request access and we will provision your
+                  organization.
+                </p>
+              )}
             </div>
 
             {mock && mode === "billing" && (
@@ -287,7 +303,9 @@ export function PricingMatrix({
                   {mockBusy === sel.id ? "Applying…" : `Switch to ${sel.name}`}
                 </button>
               )}
-              {sel.cta === "checkout" && !(mock && mode === "billing") && (
+              {sel.cta === "checkout" &&
+                !(mock && mode === "billing") &&
+                (orgId || selfServe) && (
                 <button
                   type="button"
                   disabled={busy || (!stripeReady && !mock && !orgId)}
@@ -304,7 +322,15 @@ export function PricingMatrix({
                   {busy ? "Working…" : "Continue to payment"}
                 </button>
               )}
-              {!orgId && mode === "public" && (
+              {sel.cta === "checkout" && !orgId && mode === "public" && !selfServe && (
+                <Link
+                  href={`/request-access?plan=${sel.id.toLowerCase()}`}
+                  className={`${btnPrimary} w-full`}
+                >
+                  Request pilot access
+                </Link>
+              )}
+              {!orgId && mode === "public" && selfServe && (
                 <Link href={`/signup?plan=${sel.id.toLowerCase()}`} className={`${btnSecondary} w-full`}>
                   Or start with signup
                 </Link>

@@ -39,6 +39,17 @@ export default function ConnectPage() {
  <button className={btnPrimary} disabled={busy}>{busy ? "Connecting…" : "Connect organization"}</button>
  </form>
  </Card>
+ <Card className="space-y-2">
+ <h2 className="text-sm font-semibold text-white">Lost passphrase?</h2>
+ <p className="text-xs leading-relaxed text-[#8d877e]">
+ We cannot recover your passphrase. If your organization has not recorded any custody events
+ yet, regenerate keys from{" "}
+ <Link href="/dashboard/setup" className="text-[#c4893a] hover:underline">
+ /dashboard/setup
+ </Link>
+ . After events exist, contact support — key rotation with signed history is not available yet.
+ </p>
+ </Card>
  <p className="text-xs text-[#8d877e]">Testing locally? Run <code className="font-mono">npm run seed:demo</code> and read <code className="font-mono">demo-credentials.json</code> for demo keys.</p>
  </main>
  );

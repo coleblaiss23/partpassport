@@ -4,7 +4,19 @@ import { SESSION_COOKIE, SESSION_MAX_AGE, makeSession } from "@/lib/session";
 import { getSessionOrg } from "@/lib/sessionOrg";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
 
-const pub = (o: { id: string; name: string; publicKey: string }) => ({ id: o.id, name: o.name, publicKey: o.publicKey });
+const pub = (o: {
+  id: string;
+  name: string;
+  publicKey: string;
+  signingKeyConfirmedAt?: Date | null;
+}) => ({
+  id: o.id,
+  name: o.name,
+  publicKey: o.publicKey,
+  signingKeyConfirmedAt: o.signingKeyConfirmedAt
+    ? o.signingKeyConfirmedAt.toISOString()
+    : null,
+});
 const cookieBase = { httpOnly: true, sameSite: "strict" as const, path: "/", secure: process.env.NODE_ENV === "production" };
 
 export async function GET() {

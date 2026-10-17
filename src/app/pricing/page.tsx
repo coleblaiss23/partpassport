@@ -3,6 +3,7 @@ import { Card, btnPrimary, btnSecondary } from "@/components/ui";
 import { DEFAULT_LIMITS as L } from "@/lib/planLimits";
 import { getSessionOrg } from "@/lib/sessionOrg";
 import { PricingMatrix } from "@/components/PricingMatrix";
+import { planCheckoutHref, selfServeEnabled } from "@/lib/selfServe";
 
 export const metadata = { title: "Pricing | PartPassport" };
 
@@ -24,6 +25,7 @@ function Cta({
 
 export default async function PricingPage() {
   const org = await getSessionOrg().catch(() => null);
+  const selfServe = selfServeEnabled();
 
   const faq: [string, string][] = [
     [
@@ -32,7 +34,7 @@ export default async function PricingPage() {
     ],
     [
       "Do you store my PDFs?",
-      "No. We keep extracted fields, findings, AVL results, and a file hash. The PDF is processed by the Deterministic OCR Pipeline only to run the check.",
+      "Certificate checks do not retain the PDF — only extracted fields, findings, filename, and SHA-256. Logbook / document uploads (Professional+) are stored, private to your organization, until you delete them or delete the organization.",
     ],
     [
       "Does this approve a part for installation?",
@@ -40,7 +42,9 @@ export default async function PricingPage() {
     ],
     [
       "How does billing work?",
-      "Select a plan, review the payment summary, then continue to Stripe (or local mock in development). New orgs get a 14-day trial window.",
+      selfServe
+        ? "Select a plan, review the payment summary, then continue to Stripe (or local mock in development). 14-day free trial. Card required. You won't be charged until the trial ends. Cancel anytime in Billing."
+        : "Request pilot access for the plan you need. We provision your organization, then you manage billing in the app. Existing customers can upgrade anytime from Billing.",
     ],
   ];
 
@@ -50,8 +54,9 @@ export default async function PricingPage() {
         <p className="pp-track text-[11px] uppercase tracking-[0.32em] text-[#c4893a]">Plans</p>
         <h1 className="mt-4 text-5xl text-[#f4f1ea] md:text-7xl">Pricing</h1>
         <p className="mt-5 text-base leading-relaxed text-[#c8c2b8]">
-          Fleet compliance, AD tracking, and shop invoicing for Part 135 operators, flight schools,
-          and MRO shops — from ${L.STARTER.priceMonthly} to ${L.ENTERPRISE.priceMonthly}/month.
+          {selfServe
+            ? `Fleet compliance, AD tracking, and shop invoicing for Part 135 operators, flight schools, and MRO shops — from $${L.STARTER.priceMonthly} to $${L.ENTERPRISE.priceMonthly}/month.`
+            : `Pilot onboarding is sales-led. Pick a plan below and request access — from $${L.STARTER.priceMonthly} to $${L.ENTERPRISE.priceMonthly}/month.`}
         </p>
       </div>
 
@@ -60,12 +65,13 @@ export default async function PricingPage() {
         orgId={org?.id ?? null}
         mode="public"
         stripeReady
+        selfServe={selfServe}
       />
 
       {!org && (
         <div className="flex flex-wrap gap-2">
-          <Cta href="/signup?plan=starter" primary>
-            Start Starter trial
+          <Cta href={planCheckoutHref("starter")} primary>
+            {selfServe ? "Start 14-day free trial" : "Request pilot access"}
           </Cta>
           <Cta href="/request-access?plan=enterprise">Talk to sales</Cta>
         </div>

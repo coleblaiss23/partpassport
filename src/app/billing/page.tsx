@@ -26,7 +26,13 @@ export default async function BillingPage({
   const params = (await searchParams) ?? {};
   const organization = await prisma.organization.findUnique({
     where: { id: org.id },
-    select: { name: true, plan: true, stripeCustomerId: true, subStatus: true },
+    select: {
+      name: true,
+      plan: true,
+      stripeCustomerId: true,
+      subStatus: true,
+      trialEndsAt: true,
+    },
   });
   if (!organization) redirect("/signup");
 
@@ -35,6 +41,17 @@ export default async function BillingPage({
   const mock =
     billingDevMockEnabled() || isDevStripeCustomer(organization.stripeCustomerId);
   const stripeReady = stripeCheckoutConfigured() && stripePortalConfigured();
+  const onTrial = organization.subStatus === "trialing";
+  const trialLabel =
+    onTrial && organization.trialEndsAt
+      ? `Trial ends ${organization.trialEndsAt.toLocaleDateString(undefined, {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+        })}`
+      : onTrial
+        ? "Trial in progress"
+        : null;
 
   return (
     <main className="mx-auto max-w-5xl space-y-8 px-4 py-10">
@@ -46,8 +63,15 @@ export default async function BillingPage({
         }
       />
 
+      {trialLabel && (
+        <p className="border border-[#c4893a] bg-[#1c1408] px-3 py-2 text-sm text-[#ffedd5]">
+          {trialLabel}. Card on file — you won&apos;t be charged until the trial ends. Cancel
+          anytime below or in the Stripe portal.
+        </p>
+      )}
+
       {params.updated && (
-        <p className="rounded-[4px] border border-[#1F6B47] bg-[#14281F] px-3 py-2 text-sm text-white">
+        <p className="border border-[#1F6B47] bg-[#14281F] px-3 py-2 text-sm text-white">
           Plan set to {params.updated}.
         </p>
       )}
