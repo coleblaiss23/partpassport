@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useVault } from "@/components/VaultProvider";
-import { Badge, Card, PageHeader, btnPrimary, btnSecondary } from "@/components/ui";
+import { Badge, Card, Field, PageHeader, btnPrimary, btnSecondary, inputCls } from "@/components/ui";
 import { AvlWarningBadge } from "@/components/certificates/AvlWarningBadge";
 import { RtsDraftGenerator } from "@/components/certificates/RtsDraftGenerator";
 import type { AvlCheckResult } from "@/lib/avl";
@@ -26,6 +26,11 @@ type Item = {
  result?: Result;
  error?: string;
  avl?: AvlCheckResult | null;
+ /** Local edits before confirm — applied to org record; opt-in table only when consent is on. */
+ edits?: Record<string, string>;
+ reviewed?: boolean;
+ saving?: boolean;
+ saveError?: string;
 };
 
 const FIELDS: [string, string][] = [
@@ -100,9 +105,53 @@ export default function ScannerPage() {
  if (!r.ok) throw new Error(j.error ?? "Analysis failed");
 
  const avlResult: AvlCheckResult | null = j.avl ?? null;
- patch(it.id, { status: "done", result: j, avl: avlResult });
+ const edits: Record<string, string> = {};
+ for (const [k] of FIELDS) {
+ if (k === "hasSignature") continue;
+ const v = j.extracted?.[k];
+ edits[k] = v == null || v === "" ? "" : String(v);
+ }
+ patch(it.id, {
+ status: "done",
+ result: j,
+ avl: avlResult,
+ edits,
+ reviewed: false,
+ saveError: undefined,
+ });
  } catch (e) {
  patch(it.id, { status: "error", error: (e as Error).message });
+ }
+ }
+
+ async function saveCorrections(it: Item) {
+ if (!it.result || !it.edits) return;
+ patch(it.id, { saving: true, saveError: undefined });
+ try {
+ const corrections = Object.entries(it.edits).map(([fieldName, correctedValue]) => ({
+ fieldName,
+ correctedValue: correctedValue.trim() === "" ? null : correctedValue,
+ }));
+ const r = await fetch(`/api/certificates/${it.result.id}/corrections`, {
+ method: "POST",
+ headers: { "content-type": "application/json" },
+ body: JSON.stringify({ corrections, documentType: "certificate" }),
+ });
+ const j = await r.json();
+ if (!r.ok) throw new Error(j.error ?? "Could not save corrections");
+ patch(it.id, {
+ saving: false,
+ reviewed: true,
+ result: {
+ ...it.result,
+ extracted: j.extracted ?? {
+ ...it.result.extracted,
+ ...Object.fromEntries(corrections.map((c) => [c.fieldName, c.correctedValue])),
+ },
+ },
+ });
+ } catch (e) {
+ patch(it.id, { saving: false, saveError: (e as Error).message });
  }
  }
 
@@ -129,10 +178,10 @@ export default function ScannerPage() {
 
  const banner = ai && (
  <div
- className={`border p-3 text-sm ${
- ai.mode ==="anthropic" || ai.mode ==="local"
- ?"border-[#1F6B47] bg-[#14281F] text-white"
- :"border-[#9F1239] bg-[#1A0A10] text-[#FFE4E6]"
+ className={`border-l-2 bg-pp-surface py-3 pl-4 pr-3 text-sm ${
+ ai.mode === "anthropic" || ai.mode === "local"
+ ? "border-l-pp-pass text-pp-secondary"
+ : "border-l-pp-danger text-pp-danger-fg"
  }`}
  >
  {ai.message}
@@ -144,7 +193,7 @@ export default function ScannerPage() {
  <main className="mx-auto max-w-2xl space-y-6 px-4 py-8">
  <PageHeader title="Certificate intake" />
  <Card className="space-y-3">
- <p className="text-[#c8c2b8]">Connect your organization to run the deterministic OCR pipeline.</p>
+ <p className="text-pp-secondary">Connect your organization to run the deterministic OCR pipeline.</p>
  <Link href="/connect" className={btnPrimary}>
  Connect organization
  </Link>
@@ -174,12 +223,12 @@ export default function ScannerPage() {
  setDrag(false);
  addFiles(e.dataTransfer.files);
  }}
- className={`flex cursor-pointer flex-col items-center justify-center gap-1 border-2 border-dashed p-8 text-center transition ${
- drag ?"border-[#1F6B47] bg-[#14281F]" :"border-[#2c2c2c] hover:border-[#c8c2b8]"
+ className={`flex cursor-pointer flex-col items-center justify-center gap-1 border border-dashed p-8 text-center transition ${
+ drag ? "border-pp-pass bg-pp-surface" : "border-pp-border hover:border-pp-secondary"
  }`}
  >
- <span className="font-medium text-white">Drop PDFs here or click to browse</span>
- <span className="text-xs text-[#8d877e]">Up to 20 files, 10 MB each</span>
+ <span className="font-medium text-pp-text">Drop PDFs here or click to browse</span>
+ <span className="text-xs text-pp-muted">Up to 20 files, 10 MB each</span>
  <input
  type="file"
  accept="application/pdf"
@@ -199,10 +248,10 @@ export default function ScannerPage() {
  key={i.id}
  onClick={() => setSel(i.id)}
  className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm ${
- i.id === sel ?"bg-[#171717]" :"hover:bg-[#0a0a0a]"
+ i.id === sel ?"bg-pp-surface-2" :"hover:bg-pp-bg"
  }`}
  >
- <span className="truncate text-white">{i.file.name}</span>
+ <span className="truncate text-pp-text">{i.file.name}</span>
  <Badge tone={tone(i)}>{text(i)}</Badge>
  </button>
  ))}
@@ -213,7 +262,7 @@ export default function ScannerPage() {
  <iframe
  title="Certificate preview"
  src={cur.url}
- className="h-[65vh] w-full border border-[#2c2c2c] bg-white"
+ className="h-[65vh] w-full border border-pp-border bg-white"
  />
  )}
  </div>
@@ -221,20 +270,20 @@ export default function ScannerPage() {
  <div className="space-y-4">
  {!cur && (
  <Card>
- <p className="text-sm text-[#c8c2b8]">Pipeline results appear here.</p>
+ <p className="text-sm text-pp-secondary">Pipeline results appear here.</p>
  </Card>
  )}
 
  {cur?.status === "running" && (
  <Card>
- <p className="pp-track text-sm text-[#c8c2b8]">
+ <p className="pp-track text-sm text-pp-secondary">
  Running deterministic OCR pipeline on {cur.file.name}…
  </p>
  </Card>
  )}
 
  {cur?.status === "error" && (
- <p className="border border-[#9F1239] bg-[#1A0A10] p-3 text-sm text-[#FFE4E6]">
+ <p className="border border-pp-danger bg-pp-danger-bg p-3 text-sm text-pp-danger-fg">
  Error: {cur.error}
  </p>
  )}
@@ -242,10 +291,18 @@ export default function ScannerPage() {
  {cur?.result &&
  (() => {
  const r = cur.result;
+ const edits = cur.edits ?? {};
+ const display = (k: string) =>
+ k in edits ? edits[k] : show(r.extracted[k]);
+ const needsReview = (k: string) => {
+ if (k === "hasSignature") return false;
+ const v = k in edits ? edits[k] : r.extracted[k];
+ return v == null || v === "";
+ };
  const reg = `/dashboard/parts/new?${new URLSearchParams({
- pn: String(r.extracted.partNumber ?? ""),
- sn: String(r.extracted.serial ?? ""),
- desc: String(r.extracted.description ?? ""),
+ pn: String(edits.partNumber ?? r.extracted.partNumber ?? ""),
+ sn: String(edits.serial ?? r.extracted.serial ?? ""),
+ desc: String(edits.description ?? r.extracted.description ?? ""),
  cert: r.certificateHash,
  })}`;
  const clear =
@@ -263,13 +320,11 @@ export default function ScannerPage() {
  )}
 
  <section
- className={`border p-4 ${
- r.redFlags.length
- ?"border-[#B45309] bg-[#1C1408]"
- :"border-[#1F6B47] bg-[#14281F]"
+ className={`border-l-2 bg-pp-surface py-3 pl-4 pr-4 ${
+ r.redFlags.length ? "border-l-pp-warn" : "border-l-pp-pass"
  }`}
  >
- <h2 className="font-medium text-white">
+ <h2 className="font-medium text-pp-text">
  {r.redFlags.length
  ? `Review required: ${r.redFlags.length} finding${
  r.redFlags.length > 1 ? "s" : ""
@@ -277,7 +332,7 @@ export default function ScannerPage() {
  : "No issues detected in the document"}
  </h2>
  {r.redFlags.length > 0 && (
- <ul className="ml-5 mt-2 list-disc space-y-1 text-sm text-[#c8c2b8]">
+ <ul className="ml-5 mt-2 list-disc space-y-1 text-sm text-pp-secondary">
  {r.redFlags.map((f) => (
  <li key={f}>{f}</li>
  ))}
@@ -285,50 +340,95 @@ export default function ScannerPage() {
  )}
  </section>
 
- <Card className="p-0">
- <table className="w-full text-sm">
- <tbody>
- {FIELDS.map(([k, l]) => (
- <tr key={k} className="border-b border-[#2c2c2c] last:border-0">
- <td className="w-44 p-3 text-[#c8c2b8]">{l}</td>
- <td
- className={`p-3 ${
- k ==="partNumber" || k ==="serial" || k ==="trackingNumber" || k ==="approvalNumber"
- ?"pp-track"
- :""
- } ${
- r.extracted[k] == null || r.extracted[k] ===""
- ?"text-[#FFE4E6]"
- :"text-white"
- }`}
+ <Card className="space-y-3">
+ <div className="flex flex-wrap items-center justify-between gap-2">
+ <h2 className="font-medium text-pp-text">Review extracted fields</h2>
+ {cur.reviewed ? (
+ <Badge tone="green">Confirmed</Badge>
+ ) : (
+ <Badge tone="amber">Needs review</Badge>
+ )}
+ </div>
+ <p className="text-xs text-pp-muted">
+ Fix any wrong values before registering a part. Corrections update this check only —
+ signed history is never changed. Empty fields are marked needs review.
+ </p>
+ <div className="space-y-3">
+ {FIELDS.map(([k, l]) =>
+ k === "hasSignature" ? (
+ <div key={k} className="flex items-center justify-between border-b border-pp-border py-2 text-sm">
+ <span className="text-pp-secondary">{l}</span>
+ <span className="text-pp-text">{show(r.extracted[k])}</span>
+ </div>
+ ) : (
+ <Field
+ key={k}
+ label={l}
+ hint={needsReview(k) ? "Needs review — missing or empty" : undefined}
  >
- {show(r.extracted[k])}
- </td>
- </tr>
- ))}
- </tbody>
- </table>
+ <div className="flex items-center gap-2">
+ <input
+ className={`${inputCls} ${needsReview(k) ? "border-pp-amber" : ""} ${
+ k === "partNumber" || k === "serial" || k === "trackingNumber" || k === "approvalNumber"
+ ? "pp-track"
+ : ""
+ }`}
+ value={typeof display(k) === "string" ? (k in edits ? edits[k] : String(r.extracted[k] ?? "")) : ""}
+ onChange={(e) =>
+ patch(cur.id, {
+ edits: { ...edits, [k]: e.target.value },
+ reviewed: false,
+ })
+ }
+ />
+ {needsReview(k) ? <Badge tone="amber">Needs review</Badge> : null}
+ </div>
+ </Field>
+ )
+ )}
+ </div>
+ {cur.saveError ? (
+ <p className="text-sm text-pp-danger-fg">{cur.saveError}</p>
+ ) : null}
+ <button
+ type="button"
+ className={btnPrimary}
+ disabled={cur.saving}
+ onClick={() => void saveCorrections(cur)}
+ >
+ {cur.saving ? "Saving…" : cur.reviewed ? "Re-save corrections" : "Confirm field corrections"}
+ </button>
  </Card>
 
- <p className="break-all text-xs text-[#8d877e]">
+ <p className="break-all text-xs text-pp-muted">
  File SHA-256: <span className="pp-track">{r.certificateHash}</span>
  </p>
 
  {(clear || r.extracted.block19Cfr43_9 || r.extracted.status) && (
- <RtsDraftGenerator extracted={r.extracted as Extracted} />
+ <RtsDraftGenerator extracted={{ ...r.extracted, ...edits } as Extracted} />
  )}
 
  <div className="flex flex-wrap gap-2">
  <Link href={`/report/${r.id}`} className={btnPrimary}>
  Open shareable report
  </Link>
- <Link href={reg} className={btnSecondary}>
- Register this part
+ <Link
+ href={reg}
+ className={btnSecondary}
+ aria-disabled={!cur.reviewed}
+ onClick={(e) => {
+ if (!cur.reviewed) {
+ e.preventDefault();
+ }
+ }}
+ >
+ {cur.reviewed ? "Register this part" : "Confirm fields to register"}
  </Link>
  </div>
 
- <p className="text-xs text-[#8d877e]">
- Automated records review only. This is not an airworthiness determination.
+ <p className="text-xs text-pp-muted">
+ Documents checked by SerialAV on {new Date().toISOString().slice(0, 10)}. Record
+ consistency only; not an airworthiness determination.
  </p>
  </>
  );

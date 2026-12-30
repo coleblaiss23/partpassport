@@ -6,10 +6,15 @@ import {
   stripeCheckoutConfigured,
   stripePriceIdForPlan,
 } from "@/lib/billing";
+import {
+  incrementDiscountRedemption,
+  resolveDiscountForCheckout,
+} from "@/lib/discounts";
 import { createOrgWithKeys } from "@/lib/orgs";
 import { normalizePlanId, type PlanId } from "@/lib/planLimits";
 import { selfServeEnabled } from "@/lib/selfServe";
 import { makeSession, SESSION_COOKIE, SESSION_MAX_AGE } from "@/lib/session";
+import { recordFunnelHit } from "@/lib/funnel";
 
 const cookieOpts = {
   httpOnly: true,
@@ -30,6 +35,9 @@ export async function POST(request: Request) {
   const contactEmail =
     typeof body?.contactEmail === "string" ? body.contactEmail.trim().toLowerCase() : "";
   const plan = normalizePlanId(typeof body?.plan === "string" ? body.plan : "PROFESSIONAL");
+  const discountRaw = typeof body?.discountCode === "string" ? body.discountCode : "";
+  const funnelSession =
+    typeof body?.funnelSessionKey === "string" ? body.funnelSessionKey.trim().slice(0, 64) : null;
 
   let org = await orgFromRequest(request);
   let sessionToken: string | null = null;
@@ -66,6 +74,21 @@ export async function POST(request: Request) {
 
   const base = process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin;
 
+  let resolvedDiscount: Awaited<ReturnType<typeof resolveDiscountForCheckout>> | null = null;
+  if (discountRaw.trim()) {
+    resolvedDiscount = await resolveDiscountForCheckout(discountRaw);
+    if (!resolvedDiscount.ok) {
+      return NextResponse.json({ error: resolvedDiscount.error }, { status: 400 });
+    }
+  }
+
+  void recordFunnelHit({
+    event: "checkout_started",
+    path: "/pricing",
+    props: { plan, ...(discountRaw ? { discount: discountRaw.slice(0, 32) } : {}) },
+    sessionKey: funnelSession,
+  }).catch(() => {});
+
   // Local / test fallback when Stripe is not configured.
   if (!stripeCheckoutConfigured()) {
     if (!billingDevMockEnabled()) {
@@ -78,10 +101,16 @@ export async function POST(request: Request) {
       );
     }
     await applyDevPlan(org.id, plan);
+    if (resolvedDiscount?.ok) {
+      await incrementDiscountRedemption(resolvedDiscount.discount.id).catch(() => {});
+    }
     return withSession(
       NextResponse.json({
         url: `/checkout?success=1&plan=${plan}&dev=1`,
         devMock: true,
+        discountApplied: resolvedDiscount?.ok
+          ? resolvedDiscount.discount.percentOff
+          : undefined,
       }),
       sessionToken,
     );
@@ -116,6 +145,18 @@ export async function POST(request: Request) {
   } else {
     params.set("customer_creation", "always");
   }
+  if (resolvedDiscount?.ok && resolvedDiscount.stripeCouponId) {
+    params.set("discounts[0][coupon]", resolvedDiscount.stripeCouponId);
+    params.set("metadata[discountCode]", resolvedDiscount.discount.code);
+  } else if (resolvedDiscount?.ok && !resolvedDiscount.stripeCouponId) {
+    return NextResponse.json(
+      {
+        error:
+          "Discount code is valid locally but has no Stripe coupon yet. Re-create the code after Stripe is configured, or grant a lifetime plan from /admin.",
+      },
+      { status: 400 },
+    );
+  }
   const r = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",
     headers: {
@@ -128,6 +169,9 @@ export async function POST(request: Request) {
   if (!r.ok || !j.url) {
     console.error("[checkout]", j);
     return NextResponse.json({ error: "Could not create checkout session" }, { status: 502 });
+  }
+  if (resolvedDiscount?.ok) {
+    await incrementDiscountRedemption(resolvedDiscount.discount.id).catch(() => {});
   }
   return withSession(NextResponse.json({ url: j.url as string }), sessionToken);
 }

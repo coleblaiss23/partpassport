@@ -28,7 +28,7 @@ if (!name || !allowed.includes(planRaw.toUpperCase())) {
     const base = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
     await sendEmail({
       to: org.contactEmail,
-      subject: "Welcome to PartPassport",
+      subject: "Welcome to SerialAV",
       html: welcomeEmailHtml({ orgName: org.name, setupUrl: `${base}/dashboard/setup` }),
     });
     console.log("Welcome email queued.");

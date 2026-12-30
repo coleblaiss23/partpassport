@@ -52,9 +52,9 @@ function LoginForm() {
   return (
     <Card className="space-y-5">
       <div className="space-y-2">
-        <p className="pp-track text-[11px] uppercase tracking-[0.32em] text-[#c4893a]">Account</p>
-        <h1 className="font-display text-4xl text-[#f4f1ea]">Sign in</h1>
-        <p className="text-sm leading-relaxed text-[#c8c2b8]">
+        <p className="text-sm text-pp-secondary">Account</p>
+        <h1 className="font-display text-4xl text-pp-text">Sign in</h1>
+        <p className="text-sm leading-relaxed text-pp-secondary">
           We email a one-time magic link (15 minutes). It restores your organization session
           only — it cannot unlock your signing key. Keep your passphrase and vault backup.
         </p>
@@ -71,15 +71,15 @@ function LoginForm() {
             disabled={busy}
           />
         </Field>
-        {err && <p className="text-sm text-[#ffe4e6]">{err}</p>}
-        {msg && <p className="text-sm text-[#d8f3e7]">{msg}</p>}
+        {err && <p className="text-sm text-pp-danger-fg">{err}</p>}
+        {msg && <p className="text-sm text-pp-pass-fg">{msg}</p>}
         <button type="submit" className={`${btnPrimary} w-full`} disabled={busy}>
           {busy ? "Sending…" : "Email magic link"}
         </button>
       </form>
-      <p className="text-xs text-[#8d877e]">
+      <p className="text-xs text-pp-muted">
         Have an API key?{" "}
-        <Link href="/connect" className="text-[#c4893a] hover:underline">
+        <Link href="/connect" className="text-pp-amber hover:underline">
           Connect with keys
         </Link>
       </p>
@@ -90,7 +90,7 @@ function LoginForm() {
 export default function LoginPage() {
   return (
     <main className="mx-auto flex min-h-[70vh] max-w-md items-center px-6 py-12 md:px-12">
-      <Suspense fallback={<Card className="w-full p-6 text-sm text-[#c8c2b8]">Loading…</Card>}>
+      <Suspense fallback={<Card className="w-full p-6 text-sm text-pp-secondary">Loading…</Card>}>
         <LoginForm />
       </Suspense>
     </main>

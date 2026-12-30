@@ -52,7 +52,7 @@ export async function POST(request: Request) {
   if (emailConfigured()) {
     await sendEmail({
       to: email,
-      subject: "Sign in to PartPassport",
+      subject: "Sign in to SerialAV",
       html: magicLinkEmailHtml({ loginUrl, orgName: org.name }),
       text: `Sign in: ${loginUrl}\nExpires in 15 minutes. Restores session only — not your signing key.`,
     });

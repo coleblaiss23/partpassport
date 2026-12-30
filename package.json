@@ -1,5 +1,5 @@
 {
-  "name": "part-passport",
+  "name": "serialav",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -17,6 +17,7 @@
     "seed:demo": "tsx --env-file=.env scripts/seed-demo.ts",
     "doctor": "tsx --env-file=.env scripts/doctor.ts",
     "smoke": "tsx --env-file=.env scripts/smoke.ts",
+    "happy-path": "tsx --env-file=.env scripts/happy-path.ts",
     "seed:bulk": "tsx --env-file=.env scripts/seed-bulk.ts",
     "loadtest": "tsx --env-file=.env scripts/loadtest.ts",
     "org:verify": "tsx --env-file=.env scripts/verify-org.ts",
@@ -25,7 +26,10 @@
     "vercel-build": "prisma migrate deploy && next build",
     "org:plan": "tsx --env-file=.env scripts/set-plan.ts",
     "org:list": "tsx --env-file=.env scripts/list-orgs.ts",
-    "leads": "tsx --env-file=.env scripts/leads.ts"
+    "leads": "tsx --env-file=.env scripts/leads.ts",
+    "synth:8130": "tsx --env-file=.env scripts/synth-8130-batch.ts",
+    "corrections:export": "tsx --env-file=.env scripts/export-corrections.ts",
+    "org:chain": "tsx --env-file=.env scripts/verify-org-chain.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.127.0",

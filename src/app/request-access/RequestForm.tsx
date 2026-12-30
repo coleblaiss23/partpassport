@@ -26,7 +26,7 @@ export default function RequestForm({ source }: { source?: string }) {
  if (state === "done")
  return (
  <main className="mx-auto max-w-xl px-4 py-16">
- <Card className="space-y-2 text-center"><h1 className="text-2xl font-semibold text-white">Thanks, we&apos;ll be in touch</h1><p className="text-[#c8c2b8]">We&apos;ll email you within one business day to set up your account.</p></Card>
+ <Card className="space-y-2 text-center"><h1 className="text-2xl font-semibold text-pp-text">Thanks, we&apos;ll be in touch</h1><p className="text-pp-secondary">We&apos;ll email you within one business day to set up your account.</p></Card>
  </main>
  );
 
@@ -46,7 +46,7 @@ export default function RequestForm({ source }: { source?: string }) {
  </Field>
  <Field label="Anything we should know?"><textarea className={inputCls} rows={3} value={f.message} onChange={set("message")} /></Field>
  <input type="text" name="website" tabIndex={-1} autoComplete="off" value={f.website} onChange={set("website")} className="hidden" aria-hidden />
- {err && <p className="border border-[#9F1239] bg-[#1A0A10] p-3 text-sm text-[#FFE4E6]">{err}</p>}
+ {err && <p className="border border-pp-danger bg-pp-danger-bg p-3 text-sm text-pp-danger-fg">{err}</p>}
  <button className={btnPrimary} disabled={state === "busy"}>{state === "busy" ? "Sending…" : "Request access"}</button>
  </form>
  </Card>

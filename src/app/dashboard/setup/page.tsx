@@ -93,7 +93,7 @@ export default function SetupPage() {
     const data = JSON.stringify(vaultBlob, null, 2);
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
-    a.download = `partpassport-vault-backup.json`;
+    a.download = `serialav-vault-backup.json`;
     a.click();
     URL.revokeObjectURL(a.href);
   }
@@ -108,21 +108,19 @@ export default function SetupPage() {
   return (
     <main className="mx-auto max-w-md space-y-8 px-6 py-12 md:px-12">
       <div>
-        <p className="pp-track text-[11px] uppercase tracking-[0.32em] text-[#c4893a]">
-          Onboarding
-        </p>
-        <h1 className="mt-3 font-display text-4xl text-[#f4f1ea]">Set up signing</h1>
-        <p className="mt-3 text-sm leading-relaxed text-[#c8c2b8]">
+        <p className="text-sm text-pp-secondary">Onboarding</p>
+        <h1 className="mt-3 font-display text-4xl text-pp-text">Set up signing</h1>
+        <p className="mt-3 text-sm leading-relaxed text-pp-secondary">
           Your Ed25519 signing key is generated in this browser only. We store the public key;
           we never see your private key or passphrase.
         </p>
       </div>
 
-      <ol className="flex gap-2 text-[11px] uppercase tracking-[0.18em] text-[#8d877e]">
+      <ol className="flex gap-3 text-xs text-pp-muted">
         {([1, 2, 3] as Step[]).map((s) => (
           <li
             key={s}
-            className={`border px-2 py-1 ${step === s ?"border-[#c4893a] text-[#c4893a]" :"border-[#2c2c2c]"}`}
+            className={step === s ? "font-medium text-pp-text" : undefined}
           >
             Step {s}
           </li>
@@ -131,8 +129,8 @@ export default function SetupPage() {
 
       {step === 1 && (
         <Card className="space-y-4">
-          <h2 className="text-sm font-semibold text-white">1. Choose a passphrase</h2>
-          <p className="text-xs text-[#8d877e]">
+          <h2 className="text-sm font-semibold text-pp-text">1. Choose a passphrase</h2>
+          <p className="text-xs text-pp-muted">
             Encrypts your private key on this device. We cannot recover it — if you lose it and
             have no backup, you cannot sign until keys are regenerated (only possible before any
             custody events exist).
@@ -147,7 +145,7 @@ export default function SetupPage() {
               autoFocus
             />
           </Field>
-          <p className="text-xs text-[#8d877e]">{strength.hint}</p>
+          <p className="text-xs text-pp-muted">{strength.hint}</p>
           <Field label="Confirm passphrase">
             <input
               type="password"
@@ -157,7 +155,7 @@ export default function SetupPage() {
               onChange={(e) => setPass2(e.target.value)}
             />
           </Field>
-          {err && <p className="text-sm text-[#ffe4e6]">{err}</p>}
+          {err && <p className="text-sm text-pp-danger-fg">{err}</p>}
           <button
             type="button"
             className={btnPrimary}
@@ -174,11 +172,11 @@ export default function SetupPage() {
 
       {step === 2 && (
         <Card className="space-y-4">
-          <h2 className="text-sm font-semibold text-white">2. Generate signing key</h2>
-          <p className="text-xs text-[#8d877e]">
-            Creates an Ed25519 keypair locally and registers only the public key with PartPassport.
+          <h2 className="text-sm font-semibold text-pp-text">2. Generate signing key</h2>
+          <p className="text-xs text-pp-muted">
+            Creates an Ed25519 keypair locally and registers only the public key with SerialAV.
           </p>
-          {err && <p className="text-sm text-[#ffe4e6]">{err}</p>}
+          {err && <p className="text-sm text-pp-danger-fg">{err}</p>}
           <div className="flex flex-wrap gap-2">
             <button type="button" className={btnPrimary} disabled={busy} onClick={runGenerate}>
               {busy ? "Generating…" : "Generate keypair"}
@@ -192,13 +190,13 @@ export default function SetupPage() {
 
       {step === 3 && (
         <Card className="space-y-4">
-          <h2 className="text-sm font-semibold text-white">3. API key &amp; backup</h2>
+          <h2 className="text-sm font-semibold text-pp-text">3. API key &amp; backup</h2>
           {!apiKey ? (
             <>
-              <p className="text-xs text-[#8d877e]">
+              <p className="text-xs text-pp-muted">
                 Create a default API key and unlock this browser so you can sign custody events.
               </p>
-              {err && <p className="text-sm text-[#ffe4e6]">{err}</p>}
+              {err && <p className="text-sm text-pp-danger-fg">{err}</p>}
               <button type="button" className={btnPrimary} disabled={busy} onClick={finishVault}>
                 {busy ? "Working…" : "Create API key & unlock"}
               </button>
@@ -213,7 +211,7 @@ export default function SetupPage() {
                   </button>
                 </div>
               </Field>
-              <p className="text-xs text-[#8d877e]">
+              <p className="text-xs text-pp-muted">
                 Download an encrypted vault backup (same format stored in this browser). Keep it
                 offline with your passphrase.
               </p>
@@ -242,11 +240,11 @@ export default function SetupPage() {
 
 function LostPassphraseNote() {
   return (
-    <p className="text-xs leading-relaxed text-[#8d877e]">
-      <span className="text-[#c8c2b8]">Lost passphrase?</span> We cannot recover it. If you have
+    <p className="text-xs leading-relaxed text-pp-muted">
+      <span className="text-pp-secondary">Lost passphrase?</span> We cannot recover it. If you have
       not recorded any custody events yet, regenerate keys from this page. After events exist,
       contact support — key rotation with history is not available yet.{" "}
-      <Link href="/connect" className="text-[#c4893a] hover:underline">
+      <Link href="/connect" className="text-pp-amber hover:underline">
         Connect on another device
       </Link>
     </p>

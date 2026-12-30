@@ -36,7 +36,14 @@ export async function sendEmail(input: SendEmailInput): Promise<{ ok: boolean; s
 
   if (!r.ok) {
     const body = await r.text().catch(() => "");
-    console.error("[email] Resend failed", r.status, body);
+    console.error("[email] Resend failed", r.status, body.slice(0, 200));
+    const { serverLog } = await import("@/lib/serverLog");
+    const { captureServerError } = await import("@/lib/sentryReport");
+    serverLog("email_failure", { status: r.status });
+    void captureServerError(new Error(`Resend failed: ${r.status}`), {
+      tags: { area: "email" },
+      extra: { status: r.status },
+    });
     return { ok: false };
   }
   return { ok: true };
@@ -44,7 +51,7 @@ export async function sendEmail(input: SendEmailInput): Promise<{ ok: boolean; s
 
 export function welcomeEmailHtml(opts: { orgName: string; setupUrl: string }) {
   return `
-    <p>Welcome to PartPassport — <strong>${escapeHtml(opts.orgName)}</strong>.</p>
+    <p>Welcome to SerialAV — <strong>${escapeHtml(opts.orgName)}</strong>.</p>
     <p>Next step: set up your browser signing key (the private key never leaves your device).</p>
     <p><a href="${escapeHtml(opts.setupUrl)}">Open signing setup</a></p>
     <p>Magic-link login restores your session only. Your passphrase and encrypted vault backup are still required to sign custody events.</p>
@@ -53,7 +60,7 @@ export function welcomeEmailHtml(opts: { orgName: string; setupUrl: string }) {
 
 export function magicLinkEmailHtml(opts: { loginUrl: string; orgName: string }) {
   return `
-    <p>Sign in to PartPassport for <strong>${escapeHtml(opts.orgName)}</strong>.</p>
+    <p>Sign in to SerialAV for <strong>${escapeHtml(opts.orgName)}</strong>.</p>
     <p><a href="${escapeHtml(opts.loginUrl)}">Open magic link</a> (expires in 15 minutes, single use).</p>
     <p>This restores your browser session only. It cannot restore your signing key — keep your passphrase and vault backup.</p>
   `;

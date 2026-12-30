@@ -78,6 +78,31 @@ const prod = env("NODE_ENV") === "production";
     ? out("PASS", "NEXT_PUBLIC_APP_URL set")
     : out("WARN", "NEXT_PUBLIC_APP_URL missing or localhost");
 
+  if (!prod) {
+    env("NEXT_PUBLIC_COMPANY_NAME") && env("NEXT_PUBLIC_CONTACT_EMAIL")
+      ? out("PASS", "Company identity set (legal pages / footer)")
+      : out(
+          "WARN",
+          "Set NEXT_PUBLIC_COMPANY_NAME and NEXT_PUBLIC_CONTACT_EMAIL before charging (see LEGAL_TODO.md)"
+        );
+  }
+
+  const selfServe = ["1", "true", "on", "yes"].includes(env("NEXT_PUBLIC_SELF_SERVE").toLowerCase());
+  const stripeReady =
+    !!env("STRIPE_SECRET_KEY") &&
+    !!(env("STRIPE_PRICE_PROFESSIONAL") || env("STRIPE_PRICE_STARTER") || env("STRIPE_PRICE_PRO")) &&
+    !!env("STRIPE_WEBHOOK_SECRET") &&
+    !["1", "true", "on", "yes"].includes(env("BILLING_DEV_MOCK").toLowerCase());
+  if (selfServe && !stripeReady)
+    out(
+      prod ? "FAIL" : "WARN",
+      "NEXT_PUBLIC_SELF_SERVE is on but Stripe is incomplete (key + price + webhook + BILLING_DEV_MOCK=0). Keep SELF_SERVE=0 for pilot."
+    );
+  else if (selfServe)
+    out("PASS", "Self-serve on with Stripe configured");
+  else
+    out("PASS", "Self-serve off (sales-led pilot)");
+
   env("NEXT_PUBLIC_STRIPE_PAYMENT_LINK")
     ? out("PASS", "Stripe Payment Link set")
     : out("WARN", "NEXT_PUBLIC_STRIPE_PAYMENT_LINK not set (pricing button falls back to request-access)");

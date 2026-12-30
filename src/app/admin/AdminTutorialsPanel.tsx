@@ -122,14 +122,14 @@ export function AdminTutorialsPanel() {
     <div className="space-y-6">
       <Card className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-medium text-white">
+          <h2 className="font-medium text-pp-text">
             {editing ? "Edit tutorial video" : "Add tutorial video"}
           </h2>
-          <a href="/tutorials" className="text-xs text-[#1F6B47] hover:underline" target="_blank" rel="noreferrer">
+          <a href="/tutorials" className="text-xs text-pp-pass hover:underline" target="_blank" rel="noreferrer">
             Open public Tutorials →
           </a>
         </div>
-        <p className="text-sm text-[#c8c2b8]">
+        <p className="text-sm text-pp-secondary">
           Embed YouTube, Vimeo, or a direct MP4 URL. Seed cards for AVL bulk import, 8130-3 intake,
           and audit sharing ship empty — paste your walkthrough links here.
         </p>
@@ -190,7 +190,7 @@ export function AdminTutorialsPanel() {
               onChange={(e) => setForm({ ...form, sortOrder: e.target.value })}
             />
           </Field>
-          <label className="flex items-center gap-2 self-end pb-2 text-sm text-white">
+          <label className="flex items-center gap-2 self-end pb-2 text-sm text-pp-text">
             <input
               type="checkbox"
               checked={form.published}
@@ -214,33 +214,33 @@ export function AdminTutorialsPanel() {
                 Cancel edit
               </button>
             )}
-            {err && <p className="self-center text-sm text-[#FFE4E6]">{err}</p>}
+            {err && <p className="self-center text-sm text-pp-danger-fg">{err}</p>}
           </div>
         </form>
       </Card>
 
       <Card className="space-y-3">
-        <h2 className="font-medium text-white">
-          Library <span className="text-[#8d877e]">({videos.length})</span>
+        <h2 className="font-medium text-pp-text">
+          Library <span className="text-pp-muted">({videos.length})</span>
         </h2>
         {videos.length === 0 ? (
-          <p className="text-sm text-[#c8c2b8]">No videos yet.</p>
+          <p className="text-sm text-pp-secondary">No videos yet.</p>
         ) : (
-          <ul className="divide-y divide-[#2c2c2c]">
+          <ul className="divide-y divide-pp-border">
             {videos.map((v) => (
               <li key={v.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium text-white">{v.title}</span>
+                    <span className="font-medium text-pp-text">{v.title}</span>
                     <Badge tone="slate">{categoryLabel(v.category)}</Badge>
                     <Badge tone={v.published ? "green" : "amber"}>
                       {v.published ? "Published" : "Draft"}
                     </Badge>
                   </div>
                   {v.description && (
-                    <p className="text-sm text-[#c8c2b8]">{v.description}</p>
+                    <p className="text-sm text-pp-secondary">{v.description}</p>
                   )}
-                  <p className="pp-track truncate text-xs text-[#8d877e]">
+                  <p className="pp-track truncate text-xs text-pp-muted">
                     {v.embedUrl || "(no embed URL)"}
                   </p>
                 </div>
@@ -253,7 +253,7 @@ export function AdminTutorialsPanel() {
                   </button>
                   <button
                     type="button"
-                    className="border border-[#9F1239] px-3 py-2 text-sm text-[#FFE4E6]"
+                    className="border border-pp-danger px-3 py-2 text-sm text-pp-danger-fg"
                     onClick={() => remove(v.id)}
                   >
                     Delete

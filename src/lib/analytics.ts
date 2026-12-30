@@ -5,7 +5,13 @@ export type FunnelEvent =
   | "signup_started"
   | "checkout_started"
   | "first_cert_check"
-  | "first_part_registered";
+  | "first_part_registered"
+  | "public_check_completed"
+  | "profile_published"
+  | "badge_viewed"
+  | "share_link_opened"
+  | "invite_sent"
+  | "invite_claimed";
 
 declare global {
   interface Window {

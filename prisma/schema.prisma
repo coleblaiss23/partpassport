@@ -98,6 +98,8 @@ model Organization {
   maxAircraft          Int?
   /// Optional org-level feature overrides (JSON)
   features             String?
+  /// When true, field corrections may be stored (field name + values + hash only) to improve reading.
+  ocrCorrectionConsent Boolean               @default(false)
   createdAt            DateTime              @default(now())
   apiKeys              ApiKey[]
   parts                Part[]                @relation("CurrentCustodian")
@@ -115,6 +117,65 @@ model Organization {
   webhookEndpoints     WebhookEndpoint[]
   mechanicCertificates MechanicCertificate[]
   lifeLimitedComponents LifeLimitedComponent[]
+  activityDaily         OrgActivityDaily[]
+  ocrCorrections        OcrCorrection[]
+}
+
+/// Opt-in OCR field corrections (never stores the document — hash + field values only).
+model OcrCorrection {
+  id                 String       @id @default(cuid())
+  organizationId     String
+  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  documentType       String
+  fieldName          String
+  originalValue      String?
+  correctedValue     String?
+  originalConfidence Float?
+  readerModel        String?
+  /// SHA-256 of the source document (hex). Never the file bytes.
+  documentSha256     String
+  createdAt          DateTime     @default(now())
+
+  @@index([organizationId, createdAt])
+  @@index([fieldName, createdAt])
+  @@index([documentSha256])
+}
+
+/// Per-organization daily usage rollup (counts/ids/hashes only — never document content).
+model OrgActivityDaily {
+  id                   String       @id @default(cuid())
+  organizationId       String
+  organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  /// UTC calendar date at 00:00:00.000Z
+  date                 DateTime
+  checksRun            Int          @default(0)
+  certificateUploads   Int          @default(0)
+  partsRegistered      Int          @default(0)
+  apiCalls             Int          @default(0)
+  wasActive            Boolean      @default(false)
+  /// Distinct actor ids seen this day (JSON string array). Ids only — no emails/names.
+  activeActorIds       String       @default("[]")
+  activeUserCount      Int          @default(0)
+  aiCalls              Int          @default(0)
+  aiInputTokens        Int          @default(0)
+  aiOutputTokens       Int          @default(0)
+  estimatedAiCostUsd   Float        @default(0)
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+
+  @@unique([organizationId, date])
+  @@index([date])
+  @@index([organizationId, date])
+}
+
+/// Site-wide daily counters (public surfaces). Counts only.
+model SiteActivityDaily {
+  id          String   @id @default(cuid())
+  /// UTC calendar date at 00:00:00.000Z
+  date        DateTime @unique
+  verifyViews Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 model ApiKey {
@@ -223,6 +284,18 @@ model CertificateCheck {
   createdAt      DateTime     @default(now())
 
   @@index([organizationId, createdAt])
+}
+
+/// Anonymous public /check usage. PDF is never stored; extract is not retained.
+model PublicCheckUsage {
+  id             String    @id @default(cuid())
+  /// Optional — only when visitor consented to "send me this report".
+  email          String?
+  emailConsentAt DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([createdAt])
+  @@index([email, createdAt])
 }
 
 model SafetyFlag {
@@ -578,4 +651,40 @@ model WebhookEndpoint {
   updatedAt       DateTime     @updatedAt
 
   @@index([organizationId, active])
+}
+
+/// First-party marketing funnel hits for the owner CRM (no PII).
+model FunnelHit {
+  id         String   @id @default(cuid())
+  /// pricing_viewed | pricing_left | checkout_started | request_access_submitted | …
+  event      String
+  path       String?
+  /// Optional JSON props (plan, source). Never store emails or tokens here.
+  props      String?
+  /// Opaque browser session key (random uuid) for dedupe — not a user id.
+  sessionKey String?
+  createdAt  DateTime @default(now())
+
+  @@index([event, createdAt])
+  @@index([createdAt])
+  @@index([sessionKey, event])
+}
+
+/// Owner-issued promo / discount codes (applied at Stripe Checkout when configured).
+model DiscountCode {
+  id              String    @id @default(cuid())
+  /// Normalized uppercase code, e.g. LAUNCH20
+  code            String    @unique
+  percentOff      Int
+  maxRedemptions  Int?
+  redemptionCount Int       @default(0)
+  active          Boolean   @default(true)
+  expiresAt       DateTime?
+  notes           String?
+  /// Stripe coupon id when live billing is wired; null in local/dev mock.
+  stripeCouponId  String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([active, expiresAt])
 }

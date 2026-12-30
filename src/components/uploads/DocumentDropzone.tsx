@@ -72,13 +72,13 @@ export function DocumentDropzone({
           onFiles(e.dataTransfer.files);
         }}
         className={`border border-dashed p-8 text-center transition ${
- drag ?"border-[#c8c2b8] bg-[#171717]" :"border-[#2c2c2c] bg-[#111111]"
+ drag ?"border-pp-secondary bg-pp-surface-2" :"border-pp-border bg-pp-surface"
  }`}
       >
-        <p className="text-sm font-medium text-white">
+        <p className="text-sm font-medium text-pp-text">
           Drop scanned logbook or maintenance invoice
         </p>
-        <p className="mt-1 text-xs text-[#8d877e]">PDF or image · max 25 MB · OCR queue next</p>
+        <p className="mt-1 text-xs text-pp-muted">PDF or image · max 25 MB · OCR queue next</p>
         <label className={`mt-4 inline-flex cursor-pointer ${btnPrimary}`}>
           {busy ? "Uploading…" : "Choose file"}
           <input
@@ -90,10 +90,10 @@ export function DocumentDropzone({
           />
         </label>
       </div>
-      {err && <p className="text-xs text-[#FFE4E6]">{err}</p>}
+      {err && <p className="text-xs text-pp-danger-fg">{err}</p>}
       {last && (
-        <p className="text-xs text-[#c8c2b8]">
-          Queued <span className="pp-track text-white">{last.fileName}</span> · {last.status}
+        <p className="text-xs text-pp-secondary">
+          Queued <span className="pp-track text-pp-text">{last.fileName}</span> · {last.status}
         </p>
       )}
     </div>

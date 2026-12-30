@@ -17,14 +17,14 @@ export default function ErrorPage({
 
   return (
     <main className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center gap-4 px-4 text-center">
-      <h1 className="text-2xl font-semibold text-white">Something went wrong</h1>
-      <p className="text-[#c8c2b8]">
+      <h1 className="text-2xl font-semibold text-pp-text">Something went wrong</h1>
+      <p className="text-pp-secondary">
         The request didn&apos;t complete. If this is a new dashboard page (Custody, Compliance, or
         Audit share), confirm database migrations are applied and restart the dev server so Prisma
         picks up the latest client.
       </p>
       {detail && (
-        <p className="break-all border border-[#2c2c2c] bg-[#111111] px-3 py-2 text-left text-xs text-[#8d877e]">
+        <p className="break-all border border-pp-border bg-pp-surface px-3 py-2 text-left text-xs text-pp-muted">
           {detail}
         </p>
       )}

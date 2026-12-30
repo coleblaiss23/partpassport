@@ -5,7 +5,7 @@ import { categoryLabel } from "@/lib/tutorials";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Tutorials | PartPassport" };
+export const metadata = { title: "Tutorials | SerialAV" };
 
 export default async function TutorialsPage() {
   let videos: {
@@ -50,18 +50,18 @@ export default async function TutorialsPage() {
 
       {videos.length === 0 ? (
         <Card className="space-y-3">
-          <p className="text-sm text-[#c8c2b8]">
+          <p className="text-sm text-pp-secondary">
             No published tutorials yet. Administrators can add embed URLs from the Admin console →
             Tutorials tab.
           </p>
           <div className="flex flex-wrap gap-3 text-sm">
-            <Link href="/dashboard/settings/avl" className="text-[#1F6B47] hover:underline">
+            <Link href="/dashboard/settings/avl" className="text-pp-pass hover:underline">
               AVL settings
             </Link>
-            <Link href="/dashboard/check" className="text-[#1F6B47] hover:underline">
+            <Link href="/dashboard/check" className="text-pp-pass hover:underline">
               Certificate intake
             </Link>
-            <Link href="/dashboard/audit-share" className="text-[#1F6B47] hover:underline">
+            <Link href="/dashboard/audit-share" className="text-pp-pass hover:underline">
               Audit share
             </Link>
           </div>
@@ -70,7 +70,7 @@ export default async function TutorialsPage() {
         [...byCat.entries()].map(([cat, list]) => (
           <section key={cat} className="space-y-4">
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-medium text-white">{categoryLabel(cat)}</h2>
+              <h2 className="text-lg font-medium text-pp-text">{categoryLabel(cat)}</h2>
               <Badge tone="slate">{list.length}</Badge>
             </div>
             <TutorialGrid videos={list} />

@@ -1,4 +1,4 @@
-import { Badge, Card } from "@/components/ui";
+import { Badge } from "@/components/ui";
 
 export type AdStatusRow = {
   id: string;
@@ -29,47 +29,49 @@ export function ActiveADsTab({ items }: { items: AdStatusRow[] }) {
 
   if (active.length === 0) {
     return (
-      <Card>
-        <p className="text-sm text-[#c8c2b8]">
+      <div className="border border-pp-border bg-pp-bg p-5">
+        <p className="text-sm text-pp-secondary">
           No AD statuses linked to this tail yet. Open and complied items will appear here.
         </p>
-      </Card>
+      </div>
     );
   }
 
   return (
-    <Card className="overflow-x-auto">
-      <table className="w-full text-left text-sm">
-        <thead className="text-xs text-[#8d877e]">
+    <div className="pp-table-shell overflow-x-auto">
+      <table className="pp-table">
+        <thead>
           <tr>
-            <th className="pb-2 font-medium">Reference</th>
-            <th className="pb-2 font-medium">Status</th>
-            <th className="pb-2 font-medium">Due / complied</th>
-            <th className="pb-2 font-medium">Notes</th>
+            <th>Reference</th>
+            <th>Status</th>
+            <th>Due / complied</th>
+            <th>Notes</th>
           </tr>
         </thead>
         <tbody>
           {active.map((row) => (
-            <tr key={row.id} className="border-t border-[#2c2c2c]">
-              <td className="py-2 pr-3">
-                <p className="pp-track font-medium text-white">{row.safetyFlag.referenceId}</p>
-                <p className="text-xs text-[#8d877e] line-clamp-2">{row.safetyFlag.description}</p>
+            <tr key={row.id}>
+              <td>
+                <p className="pp-track font-medium text-pp-text">{row.safetyFlag.referenceId}</p>
+                <p className="mt-0.5 line-clamp-2 text-xs text-pp-muted">
+                  {row.safetyFlag.description}
+                </p>
               </td>
-              <td className="py-2 pr-3">
+              <td>
                 <Badge tone={TONE[row.status]}>{row.status.replace("_", " ")}</Badge>
               </td>
-              <td className="pp-track py-2 pr-3 text-[#c8c2b8]">
+              <td className="pp-num">
                 {row.status === "COMPLIED" && row.compliedAt
                   ? new Date(row.compliedAt).toLocaleDateString()
                   : row.dueAt
                     ? new Date(row.dueAt).toLocaleDateString()
                     : "—"}
               </td>
-              <td className="py-2 text-[#c8c2b8]">{row.notes ?? "—"}</td>
+              <td className="text-pp-secondary">{row.notes ?? "—"}</td>
             </tr>
           ))}
         </tbody>
       </table>
-    </Card>
+    </div>
   );
 }

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Badge, Card, Field, btnPrimary, btnSecondary, inputCls } from "@/components/ui";
 import { AdminTutorialsPanel } from "./AdminTutorialsPanel";
 
-type Tab = "overview" | "tenants" | "inbox" | "sandbox" | "tutorials";
+type Tab = "overview" | "tenants" | "funnel" | "discounts" | "inbox" | "sandbox" | "tutorials";
 
 type Metrics = {
  activeOrganizations: number;
@@ -13,6 +13,14 @@ type Metrics = {
  estimatedMrrUsd: number;
  openLeads: number;
  paidTenants: number;
+ lifetimeComps?: number;
+ publicChecksThisMonth?: number;
+ failedUploadsThisMonth?: number;
+ checksWithFlagsThisMonth?: number;
+ requestsThisMonth?: number;
+ pricingAbandoned?: number;
+ pricingViews?: number;
+ checkoutStarts?: number;
 };
 
 type Health = {
@@ -37,6 +45,7 @@ type Tenant = {
  active: boolean;
  verification: string;
  createdAt: string;
+ lifetime?: boolean;
  usage: {
  checks: number;
  checksLimit: number;
@@ -45,6 +54,30 @@ type Tenant = {
  };
  totals: { checks: number; parts: number };
  mrrUsd: number;
+};
+
+type Discount = {
+ id: string;
+ code: string;
+ percentOff: number;
+ maxRedemptions: number | null;
+ redemptionCount: number;
+ active: boolean;
+ expiresAt: string | null;
+ notes: string | null;
+ stripeCouponId: string | null;
+};
+
+type FunnelSummary = {
+ days: number;
+ counts: Record<string, number>;
+ pricingViewed: number;
+ checkoutStarted: number;
+ pricingLeft: number;
+ checkoutCanceled: number;
+ abandonedPricingSessions: number;
+ convertRate: number | null;
+ recent: { id: string; event: string; path: string | null; props: string | null; createdAt: string }[];
 };
 
 type Lead = {
@@ -63,10 +96,14 @@ type Lead = {
 const TABS: { id: Tab; label: string }[] = [
  { id: "overview", label: "Overview" },
  { id: "tenants", label: "Tenants" },
+ { id: "funnel", label: "Funnel" },
+ { id: "discounts", label: "Discounts" },
  { id: "inbox", label: "Inbox" },
  { id: "tutorials", label: "Tutorials" },
  { id: "sandbox", label: "Sandbox" },
 ];
+
+const USAGE_HREF = "/admin/usage";
 
 function money(n: number) {
  return new Intl.NumberFormat("en-US", {
@@ -78,13 +115,13 @@ function money(n: number) {
 
 function StatusDot({ ok, label }: { ok: boolean; label: string }) {
  return (
- <div className="flex items-center gap-2 border border-[#2c2c2c] bg-[#0a0a0a] px-3 py-2 text-xs">
+ <div className="flex items-center gap-2 border border-pp-border bg-pp-bg px-3 py-2 text-xs">
  <span
- className={`h-2 w-2 ${ok ?"bg-[#1F6B47]" :"bg-[#9F1239]"}`}
+ className={`h-2 w-2 ${ok ?"bg-pp-pass" :"bg-pp-danger"}`}
  aria-hidden
  />
- <span className="text-[#c8c2b8]">{label}</span>
- <span className={`pp-track ml-auto ${ok ?"text-[#1F6B47]" :"text-[#FFE4E6]"}`}>
+ <span className="text-pp-secondary">{label}</span>
+ <span className={`pp-track ml-auto ${ok ?"text-pp-pass" :"text-pp-danger-fg"}`}>
  {ok ? "OK" : "DOWN"}
  </span>
  </div>
@@ -110,12 +147,23 @@ export default function AdminConsole() {
  const [stripeEvent, setStripeEvent] = useState("checkout.session.completed");
  const [fixtureId, setFixtureId] = useState("sample-1");
  const [loadErr, setLoadErr] = useState("");
+ const [adminConfigured, setAdminConfigured] = useState(true);
+ const [funnel, setFunnel] = useState<FunnelSummary | null>(null);
+ const [discounts, setDiscounts] = useState<Discount[]>([]);
+ const [newCode, setNewCode] = useState("");
+ const [newPercent, setNewPercent] = useState("20");
+ const [newMaxUses, setNewMaxUses] = useState("");
+ const [newNotes, setNewNotes] = useState("");
 
  useEffect(() => {
  let cancelled = false;
  (async () => {
  const r = await fetch("/api/admin/session");
- if (!cancelled) setAuthed(r.ok);
+ const j = await r.json().catch(() => ({}));
+ if (!cancelled) {
+ setAuthed(r.ok);
+ if (typeof j.configured === "boolean") setAdminConfigured(j.configured);
+ }
  })();
  return () => {
  cancelled = true;
@@ -183,6 +231,19 @@ export default function AdminConsole() {
  setFlags(j.flags);
  }, []);
 
+ const loadFunnel = useCallback(async () => {
+ const r = await fetch("/api/admin/funnel?days=30");
+ if (!r.ok) throw new Error("Failed to load funnel");
+ setFunnel(await r.json());
+ }, []);
+
+ const loadDiscounts = useCallback(async () => {
+ const r = await fetch("/api/admin/discounts");
+ if (!r.ok) throw new Error("Failed to load discounts");
+ const j = await r.json();
+ setDiscounts(j.codes ?? []);
+ }, []);
+
  useEffect(() => {
  if (!authed) return;
  let cancelled = false;
@@ -190,6 +251,8 @@ export default function AdminConsole() {
  try {
  if (tab === "overview") await loadOverview();
  if (tab === "tenants") await loadTenants();
+ if (tab === "funnel") await loadFunnel();
+ if (tab === "discounts") await loadDiscounts();
  if (tab === "inbox") await loadInbox();
  if (tab === "sandbox") {
  await Promise.all([loadSandbox(), loadTenants()]);
@@ -202,7 +265,7 @@ export default function AdminConsole() {
  return () => {
  cancelled = true;
  };
- }, [authed, tab, loadOverview, loadTenants, loadInbox, loadSandbox]);
+ }, [authed, tab, loadOverview, loadTenants, loadInbox, loadSandbox, loadFunnel, loadDiscounts]);
 
  async function setPlan(id: string, plan: string) {
  const r = await fetch("/api/admin/orgs", {
@@ -217,6 +280,54 @@ export default function AdminConsole() {
  }
  await loadTenants();
  if (tab === "overview") await loadOverview();
+ }
+
+ async function setLifetime(id: string, lifetime: boolean, plan?: string) {
+ const r = await fetch("/api/admin/orgs", {
+ method: "PATCH",
+ headers: { "content-type": "application/json" },
+ body: JSON.stringify({ id, lifetime, ...(plan ? { plan } : {}) }),
+ });
+ const j = await r.json();
+ if (!r.ok) {
+ alert(j.error ?? "Update failed");
+ return;
+ }
+ await loadTenants();
+ if (tab === "overview") await loadOverview();
+ }
+
+ async function createDiscount(e: React.FormEvent) {
+ e.preventDefault();
+ const r = await fetch("/api/admin/discounts", {
+ method: "POST",
+ headers: { "content-type": "application/json" },
+ body: JSON.stringify({
+ code: newCode,
+ percentOff: Number(newPercent),
+ maxRedemptions: newMaxUses ? Number(newMaxUses) : null,
+ notes: newNotes || null,
+ }),
+ });
+ const j = await r.json();
+ if (!r.ok) {
+ alert(j.error ?? "Could not create code");
+ return;
+ }
+ setNewCode("");
+ setNewPercent("20");
+ setNewMaxUses("");
+ setNewNotes("");
+ await loadDiscounts();
+ }
+
+ async function toggleDiscount(id: string, active: boolean) {
+ await fetch("/api/admin/discounts", {
+ method: "PATCH",
+ headers: { "content-type": "application/json" },
+ body: JSON.stringify({ id, active }),
+ });
+ await loadDiscounts();
  }
 
  async function setLeadStatus(id: string, status: string) {
@@ -246,7 +357,7 @@ export default function AdminConsole() {
  if (authed === null) {
  return (
  <main className="mx-auto max-w-md px-4 py-20">
- <p className="pp-track text-xs text-[#8d877e]">Checking admin session…</p>
+ <p className="pp-track text-xs text-pp-muted">Checking admin session…</p>
  </main>
  );
  }
@@ -255,15 +366,31 @@ export default function AdminConsole() {
  return (
  <main className="mx-auto max-w-md space-y-6 px-4 py-16">
  <div>
- <p className="pp-track text-[11px] uppercase tracking-[0.2em] text-[#c8c2b8]">
+ <p className="text-xs text-pp-secondary">
  Super-admin
  </p>
- <h1 className="mt-2 text-2xl font-semibold text-white">Owner command center</h1>
- <p className="mt-2 text-sm text-[#c8c2b8]">
- Authenticate with <span className="pp-track text-[#c8c2b8]">ADMIN_TOKEN</span> from
- your environment. Sessions are HTTP-only and expire in 8 hours.
+ <h1 className="mt-2 text-2xl font-semibold text-pp-text">Owner command center</h1>
+ <p className="mt-2 text-sm text-pp-secondary">
+ Authenticate with <span className="pp-track text-pp-secondary">ADMIN_TOKEN</span> from
+ your environment. Sessions are HTTP-only, same-site strict, CSRF-checked on writes, and
+ expire in 8 hours.
  </p>
  </div>
+ <Card className="border-pp-amber/40 bg-pp-warn-bg">
+ <p className="text-sm font-semibold text-pp-warn-fg">Before go-live</p>
+ <p className="mt-2 text-sm leading-relaxed text-pp-warn-fg">
+ Set a strong <span className="pp-track">ADMIN_TOKEN</span> and{" "}
+ <span className="pp-track">SESSION_SECRET</span> with{" "}
+ <span className="pp-track">openssl rand -hex 32</span> in production env. Never commit
+ them. Rotate the token if it leaks — existing admin cookies become invalid. Do not leave
+ a placeholder password when you ship.
+ </p>
+ {!adminConfigured && (
+ <p className="mt-3 text-sm font-medium text-pp-danger-fg">
+ ADMIN_TOKEN / SESSION_SECRET are not configured yet — login is locked until they are.
+ </p>
+ )}
+ </Card>
  <Card>
  <form onSubmit={login} className="space-y-4">
  <Field label="Admin token">
@@ -274,14 +401,15 @@ export default function AdminConsole() {
  onChange={(e) => setToken(e.target.value)}
  autoComplete="off"
  required
+ disabled={!adminConfigured}
  />
  </Field>
  {loginErr && (
- <p className="border border-[#9F1239] bg-[#1A0A10] p-3 text-sm text-[#FFE4E6]">
+ <p className="border border-pp-danger bg-pp-danger-bg p-3 text-sm text-pp-danger-fg">
  {loginErr}
  </p>
  )}
- <button className={btnPrimary} disabled={busy}>
+ <button className={btnPrimary} disabled={busy || !adminConfigured}>
  {busy ? "Verifying…" : "Unlock console"}
  </button>
  </form>
@@ -294,17 +422,22 @@ export default function AdminConsole() {
  <main className="mx-auto max-w-6xl space-y-5 px-4 py-8">
  <div className="flex flex-wrap items-end justify-between gap-3">
  <div>
- <p className="pp-track text-[11px] uppercase tracking-[0.2em] text-[#c8c2b8]">
+ <p className="text-xs text-pp-secondary">
  Super-admin / owner
  </p>
- <h1 className="mt-1 text-2xl font-semibold text-white">Command center</h1>
+ <h1 className="mt-1 text-2xl font-semibold text-pp-text">Command center</h1>
  </div>
+ <div className="flex flex-wrap gap-2">
+ <a href={USAGE_HREF} className={btnSecondary}>
+ Shop usage
+ </a>
  <button type="button" className={btnSecondary} onClick={logout}>
  Sign out
  </button>
  </div>
+ </div>
 
- <div className="flex flex-wrap gap-1 border border-[#2c2c2c] bg-[#111111] p-1">
+ <div className="flex flex-wrap gap-1 border border-pp-border bg-pp-surface p-1">
  {TABS.map((t) => (
  <button
  key={t.id}
@@ -315,8 +448,8 @@ export default function AdminConsole() {
  }}
  className={`px-3 py-2 text-sm ${
  tab === t.id
- ?"bg-[#171717] text-white"
- :"text-[#c8c2b8] hover:text-white"
+ ?"bg-pp-surface-2 text-pp-text"
+ :"text-pp-secondary hover:text-pp-text"
  }`}
  >
  {t.label}
@@ -325,40 +458,74 @@ export default function AdminConsole() {
  </div>
 
  {loadErr && (
- <p className="border border-[#9F1239] bg-[#1A0A10] p-3 text-sm text-[#FFE4E6]">{loadErr}</p>
+ <p className="border border-pp-danger bg-pp-danger-bg p-3 text-sm text-pp-danger-fg">{loadErr}</p>
  )}
 
  {tab === "overview" && (
  <div className="space-y-4">
  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
  <Card>
- <p className="text-xs text-[#8d877e]">Active MRO orgs</p>
- <p className="pp-track mt-1 text-2xl text-white">
+ <p className="text-xs text-pp-muted">Active MRO orgs</p>
+ <p className="pp-track mt-1 text-2xl text-pp-text">
  {metrics?.activeOrganizations ?? "—"}
  </p>
- </Card>
- <Card>
- <p className="text-xs text-[#8d877e]">8130-3 / Form 1 scanned</p>
- <p className="pp-track mt-1 text-2xl text-white">
- {metrics?.certificatesScanned ?? "—"}
- </p>
- <p className="mt-1 text-xs text-[#8d877e]">
- {metrics?.checksThisMonth ?? 0} this month
+ <p className="mt-1 text-xs text-pp-muted">
+ {metrics?.lifetimeComps ?? 0} lifetime comps
  </p>
  </Card>
  <Card>
- <p className="text-xs text-[#8d877e]">Estimated MRR</p>
- <p className="pp-track mt-1 text-2xl text-white">
+ <p className="text-xs text-pp-muted">Requests this month</p>
+ <p className="pp-track mt-1 text-2xl text-pp-text">
+ {metrics?.requestsThisMonth ?? "—"}
+ </p>
+ <p className="mt-1 text-xs text-pp-muted">
+ {metrics?.checksThisMonth ?? 0} org checks · {metrics?.publicChecksThisMonth ?? 0}{" "}
+ public
+ </p>
+ </Card>
+ <Card>
+ <p className="text-xs text-pp-muted">Estimated MRR</p>
+ <p className="pp-track mt-1 text-2xl text-pp-text">
  {metrics ? money(metrics.estimatedMrrUsd) : "—"}
  </p>
- <p className="mt-1 text-xs text-[#8d877e]">
+ <p className="mt-1 text-xs text-pp-muted">
  {metrics?.paidTenants ?? 0} paid tenants
  </p>
  </Card>
  <Card>
- <p className="text-xs text-[#8d877e]">Open inbox items</p>
- <p className="pp-track mt-1 text-2xl text-[#B45309]">
+ <p className="text-xs text-pp-muted">Open inbox items</p>
+ <p className="pp-track mt-1 text-2xl text-pp-amber">
  {metrics?.openLeads ?? "—"}
+ </p>
+ </Card>
+ </div>
+
+ <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+ <Card>
+ <p className="text-xs text-pp-muted">Certificates scanned (all time)</p>
+ <p className="pp-track mt-1 text-xl text-pp-text">
+ {metrics?.certificatesScanned ?? "—"}
+ </p>
+ </Card>
+ <Card>
+ <p className="text-xs text-pp-muted">Checks with flags (mo)</p>
+ <p className="pp-track mt-1 text-xl text-pp-text">
+ {metrics?.checksWithFlagsThisMonth ?? "—"}
+ </p>
+ </Card>
+ <Card>
+ <p className="text-xs text-pp-muted">Failed OCR uploads (mo)</p>
+ <p className="pp-track mt-1 text-xl text-pp-danger-fg">
+ {metrics?.failedUploadsThisMonth ?? "—"}
+ </p>
+ </Card>
+ <Card>
+ <p className="text-xs text-pp-muted">Pricing viewed → left (30d)</p>
+ <p className="pp-track mt-1 text-xl text-pp-text">
+ {metrics?.pricingViews ?? 0} → {metrics?.pricingAbandoned ?? 0}
+ </p>
+ <p className="mt-1 text-xs text-pp-muted">
+ {metrics?.checkoutStarts ?? 0} checkout starts
  </p>
  </Card>
  </div>
@@ -373,12 +540,12 @@ export default function AdminConsole() {
  </div>
 
  {health && (
- <Card className="space-y-2 text-sm text-[#c8c2b8]">
+ <Card className="space-y-2 text-sm text-pp-secondary">
  <p>
- <span className="text-[#c8c2b8]">OCR:</span> {health.ocr.message}
+ <span className="text-pp-secondary">OCR:</span> {health.ocr.message}
  </p>
  <p>
- <span className="text-[#c8c2b8]">Billing:</span> Stripe checkout{" "}
+ <span className="text-pp-secondary">Billing:</span> Stripe checkout{" "}
  {health.billing.stripeCheckout ? "configured" : "not configured"}
  {" · "}
  Dev mock {health.billing.devMock ? "on" : "off"}
@@ -394,7 +561,7 @@ export default function AdminConsole() {
  {tab === "tenants" && (
  <Card className="overflow-x-auto p-0">
  <table className="w-full text-left text-sm">
- <thead className="border-b border-[#2c2c2c] text-xs text-[#8d877e]">
+ <thead className="border-b border-pp-border text-xs text-pp-muted">
  <tr>
  <th className="px-3 py-2 font-medium">Organization</th>
  <th className="px-3 py-2 font-medium">Plan</th>
@@ -406,16 +573,17 @@ export default function AdminConsole() {
  </thead>
  <tbody>
  {tenants.map((t) => (
- <tr key={t.id} className="border-t border-[#2c2c2c]">
+ <tr key={t.id} className="border-t border-pp-border">
  <td className="px-3 py-2">
- <p className="font-medium text-white">{t.name}</p>
- <p className="pp-track text-[10px] text-[#8d877e]">{t.id}</p>
+ <p className="font-medium text-pp-text">{t.name}</p>
+ <p className="pp-track text-[10px] text-pp-muted">{t.id}</p>
  <div className="mt-1 flex flex-wrap gap-1">
  {!t.active && <Badge tone="red">Inactive</Badge>}
  <Badge tone={t.verification === "VERIFIED" ? "green" : "slate"}>
  {t.verification}
  </Badge>
- {t.subStatus && <Badge tone="blue">{t.subStatus}</Badge>}
+ {t.lifetime && <Badge tone="amber">LIFETIME FREE</Badge>}
+ {t.subStatus && !t.lifetime && <Badge tone="blue">{t.subStatus}</Badge>}
  </div>
  </td>
  <td className="px-3 py-2">
@@ -427,13 +595,13 @@ export default function AdminConsole() {
  {t.plan}
  </Badge>
  </td>
- <td className="pp-track px-3 py-2 text-[#c8c2b8]">
+ <td className="pp-track px-3 py-2 text-pp-secondary">
  {t.usage.checks}/{t.usage.checksLimit}
  </td>
- <td className="pp-track px-3 py-2 text-[#c8c2b8]">
+ <td className="pp-track px-3 py-2 text-pp-secondary">
  {t.usage.registrations}/{t.usage.registrationsLimit >= 10000 ? "∞" : t.usage.registrationsLimit}
  </td>
- <td className="pp-track px-3 py-2 text-[#c8c2b8]">{money(t.mrrUsd)}</td>
+ <td className="pp-track px-3 py-2 text-pp-secondary">{money(t.mrrUsd)}</td>
  <td className="px-3 py-2">
  <div className="flex flex-wrap gap-1">
  {(["STARTER", "PROFESSIONAL", "ENTERPRISE"] as const)
@@ -442,15 +610,40 @@ export default function AdminConsole() {
  <button
  key={p}
  type="button"
- className="border border-[#2c2c2c] px-2 py-1 text-[11px] text-[#c8c2b8] hover:border-[#c8c2b8]"
+ className="border border-pp-border px-2 py-1 text-[11px] text-pp-secondary hover:border-pp-secondary"
  onClick={() => setPlan(t.id, p)}
  >
  → {p}
  </button>
  ))}
+ {!t.lifetime ? (
  <button
  type="button"
- className="border border-[#2c2c2c] px-2 py-1 text-[11px] text-[#1F6B47] hover:border-[#1F6B47]"
+ className="border border-pp-amber px-2 py-1 text-[11px] text-pp-amber hover:bg-pp-warn-bg"
+ onClick={() => {
+ if (confirm(`Grant lifelong free ${t.plan} to ${t.name}?`)) {
+ setLifetime(t.id, true);
+ }
+ }}
+ >
+ Grant lifetime
+ </button>
+ ) : (
+ <button
+ type="button"
+ className="border border-pp-border px-2 py-1 text-[11px] text-pp-secondary hover:border-pp-secondary"
+ onClick={() => {
+ if (confirm(`Revoke lifelong free for ${t.name}?`)) {
+ setLifetime(t.id, false);
+ }
+ }}
+ >
+ Revoke lifetime
+ </button>
+ )}
+ <button
+ type="button"
+ className="border border-pp-border px-2 py-1 text-[11px] text-pp-pass hover:border-pp-pass"
  onClick={() => navigator.clipboard.writeText(t.id)}
  title="Copy organization ID"
  >
@@ -462,7 +655,7 @@ export default function AdminConsole() {
  ))}
  {tenants.length === 0 && (
  <tr>
- <td colSpan={6} className="px-3 py-8 text-center text-[#8d877e]">
+ <td colSpan={6} className="px-3 py-8 text-center text-pp-muted">
  No organizations registered.
  </td>
  </tr>
@@ -472,9 +665,175 @@ export default function AdminConsole() {
  </Card>
  )}
 
+ {tab === "funnel" && (
+ <div className="space-y-4">
+ <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+ <Card>
+ <p className="text-xs text-pp-muted">Pricing views (30d)</p>
+ <p className="pp-track mt-1 text-2xl text-pp-text">{funnel?.pricingViewed ?? "—"}</p>
+ </Card>
+ <Card>
+ <p className="text-xs text-pp-muted">Left without checkout</p>
+ <p className="pp-track mt-1 text-2xl text-pp-amber">
+ {funnel?.abandonedPricingSessions ?? "—"}
+ </p>
+ <p className="mt-1 text-xs text-pp-muted">
+ Unique sessions that viewed pricing and never started checkout
+ </p>
+ </Card>
+ <Card>
+ <p className="text-xs text-pp-muted">Checkout started</p>
+ <p className="pp-track mt-1 text-2xl text-pp-text">{funnel?.checkoutStarted ?? "—"}</p>
+ </Card>
+ <Card>
+ <p className="text-xs text-pp-muted">Convert rate</p>
+ <p className="pp-track mt-1 text-2xl text-pp-text">
+ {funnel?.convertRate != null ? `${funnel.convertRate}%` : "—"}
+ </p>
+ </Card>
+ </div>
+ <Card className="overflow-x-auto p-0">
+ <table className="w-full text-left text-sm">
+ <thead className="border-b border-pp-border text-xs text-pp-muted">
+ <tr>
+ <th className="px-3 py-2 font-medium">When</th>
+ <th className="px-3 py-2 font-medium">Event</th>
+ <th className="px-3 py-2 font-medium">Path</th>
+ <th className="px-3 py-2 font-medium">Props</th>
+ </tr>
+ </thead>
+ <tbody>
+ {(funnel?.recent ?? []).map((row) => (
+ <tr key={row.id} className="border-t border-pp-border">
+ <td className="pp-track px-3 py-2 text-xs text-pp-muted">
+ {row.createdAt.slice(0, 19).replace("T", " ")}
+ </td>
+ <td className="px-3 py-2 text-pp-text">{row.event}</td>
+ <td className="px-3 py-2 text-pp-secondary">{row.path ?? "—"}</td>
+ <td className="pp-track px-3 py-2 text-xs text-pp-muted">{row.props ?? "—"}</td>
+ </tr>
+ ))}
+ {(funnel?.recent ?? []).length === 0 && (
+ <tr>
+ <td colSpan={4} className="px-3 py-8 text-center text-pp-muted">
+ No funnel hits yet. Open /pricing to generate views.
+ </td>
+ </tr>
+ )}
+ </tbody>
+ </table>
+ </Card>
+ </div>
+ )}
+
+ {tab === "discounts" && (
+ <div className="space-y-4">
+ <Card>
+ <h2 className="text-sm font-semibold text-pp-text">Create discount code</h2>
+ <p className="mt-1 text-xs text-pp-muted">
+ Percent-off codes apply at Stripe Checkout when billing is live. Create codes here,
+ then share them with customers.
+ </p>
+ <form onSubmit={createDiscount} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+ <Field label="Code">
+ <input
+ className={inputCls}
+ value={newCode}
+ onChange={(e) => setNewCode(e.target.value)}
+ placeholder="LAUNCH20"
+ required
+ />
+ </Field>
+ <Field label="Percent off">
+ <input
+ className={inputCls}
+ type="number"
+ min={1}
+ max={100}
+ value={newPercent}
+ onChange={(e) => setNewPercent(e.target.value)}
+ required
+ />
+ </Field>
+ <Field label="Max uses (optional)">
+ <input
+ className={inputCls}
+ type="number"
+ min={1}
+ value={newMaxUses}
+ onChange={(e) => setNewMaxUses(e.target.value)}
+ placeholder="Unlimited"
+ />
+ </Field>
+ <Field label="Notes">
+ <input
+ className={inputCls}
+ value={newNotes}
+ onChange={(e) => setNewNotes(e.target.value)}
+ placeholder="Pilot cohort"
+ />
+ </Field>
+ <button type="submit" className={`${btnPrimary} sm:col-span-2 lg:col-span-4`}>
+ Create code
+ </button>
+ </form>
+ </Card>
+ <Card className="overflow-x-auto p-0">
+ <table className="w-full text-left text-sm">
+ <thead className="border-b border-pp-border text-xs text-pp-muted">
+ <tr>
+ <th className="px-3 py-2 font-medium">Code</th>
+ <th className="px-3 py-2 font-medium">Off</th>
+ <th className="px-3 py-2 font-medium">Uses</th>
+ <th className="px-3 py-2 font-medium">Status</th>
+ <th className="px-3 py-2 font-medium">Actions</th>
+ </tr>
+ </thead>
+ <tbody>
+ {discounts.map((d) => (
+ <tr key={d.id} className="border-t border-pp-border">
+ <td className="px-3 py-2">
+ <p className="font-medium text-pp-text">{d.code}</p>
+ {d.notes && <p className="text-xs text-pp-muted">{d.notes}</p>}
+ {!d.stripeCouponId && (
+ <p className="text-[10px] text-pp-amber">No Stripe coupon yet (dev / mock ok)</p>
+ )}
+ </td>
+ <td className="pp-track px-3 py-2 text-pp-secondary">{d.percentOff}%</td>
+ <td className="pp-track px-3 py-2 text-pp-secondary">
+ {d.redemptionCount}
+ {d.maxRedemptions != null ? ` / ${d.maxRedemptions}` : ""}
+ </td>
+ <td className="px-3 py-2">
+ <Badge tone={d.active ? "green" : "slate"}>{d.active ? "ACTIVE" : "OFF"}</Badge>
+ </td>
+ <td className="px-3 py-2">
+ <button
+ type="button"
+ className="border border-pp-border px-2 py-1 text-[11px] text-pp-secondary hover:border-pp-secondary"
+ onClick={() => toggleDiscount(d.id, !d.active)}
+ >
+ {d.active ? "Deactivate" : "Activate"}
+ </button>
+ </td>
+ </tr>
+ ))}
+ {discounts.length === 0 && (
+ <tr>
+ <td colSpan={5} className="px-3 py-8 text-center text-pp-muted">
+ No discount codes yet.
+ </td>
+ </tr>
+ )}
+ </tbody>
+ </table>
+ </Card>
+ </div>
+ )}
+
  {tab === "inbox" && (
  <div className="space-y-3">
- <p className="text-xs text-[#8d877e]">
+ <p className="text-xs text-pp-muted">
  Lead / request-access submissions
  {webhookConfigured
  ? " · LEAD_WEBHOOK_URL is configured (alerts also fire externally)"
@@ -484,11 +843,11 @@ export default function AdminConsole() {
  <Card key={l.id} className="space-y-2">
  <div className="flex flex-wrap items-start justify-between gap-2">
  <div>
- <p className="font-medium text-white">
+ <p className="font-medium text-pp-text">
  {l.name}{" "}
- <span className="text-[#8d877e]">· {l.company}</span>
+ <span className="text-pp-muted">· {l.company}</span>
  </p>
- <p className="pp-track text-xs text-[#c8c2b8]">
+ <p className="pp-track text-xs text-pp-secondary">
  {l.email}
  {l.role ? ` · ${l.role}` : ""}
  {l.volume ? ` · vol ${l.volume}` : ""}
@@ -507,13 +866,13 @@ export default function AdminConsole() {
  >
  {l.status}
  </Badge>
- <span className="pp-track text-[10px] text-[#8d877e]">
+ <span className="pp-track text-[10px] text-pp-muted">
  {l.createdAt.slice(0, 16).replace("T", " ")}
  </span>
  </div>
  </div>
  {l.message && (
- <p className="border border-[#2c2c2c] bg-[#0a0a0a] p-2 text-sm text-[#c8c2b8]">
+ <p className="border border-pp-border bg-pp-bg p-2 text-sm text-pp-secondary">
  {l.message}
  </p>
  )}
@@ -523,7 +882,7 @@ export default function AdminConsole() {
  key={s}
  type="button"
  disabled={l.status === s}
- className="border border-[#2c2c2c] px-2 py-1 text-[11px] text-[#c8c2b8] hover:border-[#c8c2b8] disabled:opacity-40"
+ className="border border-pp-border px-2 py-1 text-[11px] text-pp-secondary hover:border-pp-secondary disabled:opacity-40"
  onClick={() => setLeadStatus(l.id, s)}
  >
  {s}
@@ -534,7 +893,7 @@ export default function AdminConsole() {
  ))}
  {leads.length === 0 && (
  <Card>
- <p className="text-sm text-[#8d877e]">No leads or form submissions yet.</p>
+ <p className="text-sm text-pp-muted">No leads or form submissions yet.</p>
  </Card>
  )}
  </div>
@@ -543,8 +902,8 @@ export default function AdminConsole() {
  {tab === "sandbox" && (
  <div className="grid gap-4 lg:grid-cols-2">
  <Card className="space-y-3">
- <h2 className="text-sm font-semibold text-white">OCR fixture runner</h2>
- <p className="text-xs text-[#8d877e]">
+ <h2 className="text-sm font-semibold text-pp-text">OCR fixture runner</h2>
+ <p className="text-xs text-pp-muted">
  Runs the Deterministic OCR Pipeline against checked-in 8130-3 samples.
  </p>
  <Field label="Fixture">
@@ -570,8 +929,8 @@ export default function AdminConsole() {
  </Card>
 
  <Card className="space-y-3">
- <h2 className="text-sm font-semibold text-white">Stripe webhook simulator</h2>
- <p className="text-xs text-[#8d877e]">
+ <h2 className="text-sm font-semibold text-pp-text">Stripe webhook simulator</h2>
+ <p className="text-xs text-pp-muted">
  Applies the same interpretStripeEvent patches without a live signature.
  </p>
  <Field label="Organization">
@@ -620,12 +979,12 @@ export default function AdminConsole() {
  </Card>
 
  <Card className="space-y-3 lg:col-span-2">
- <h2 className="text-sm font-semibold text-white">Dev flags (in-process)</h2>
- <p className="text-xs text-[#8d877e]">
+ <h2 className="text-sm font-semibold text-pp-text">Dev flags (in-process)</h2>
+ <p className="text-xs text-pp-muted">
  Toggles apply to this Node process only — reset on restart. Not persisted to .env.
  </p>
  <div className="flex flex-wrap gap-3 text-sm">
- <label className="flex items-center gap-2 text-[#c8c2b8]">
+ <label className="flex items-center gap-2 text-pp-secondary">
  <input
  type="checkbox"
  checked={flags?.disableRateLimit ?? false}
@@ -691,8 +1050,8 @@ export default function AdminConsole() {
 
  {sandboxOut && (
  <Card className="lg:col-span-2">
- <p className="mb-2 text-xs text-[#8d877e]">Sandbox output</p>
- <pre className="max-h-80 overflow-auto border border-[#2c2c2c] bg-[#0a0a0a] p-3 pp-track text-[11px] text-[#c8c2b8] whitespace-pre-wrap">
+ <p className="mb-2 text-xs text-pp-muted">Sandbox output</p>
+ <pre className="max-h-80 overflow-auto border border-pp-border bg-pp-bg p-3 pp-track text-[11px] text-pp-secondary whitespace-pre-wrap">
  {sandboxOut}
  </pre>
  </Card>

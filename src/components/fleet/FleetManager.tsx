@@ -202,7 +202,7 @@ export function FleetManager({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-[#c8c2b8]">
+        <p className="text-sm text-pp-secondary">
           {list.length} aircraft
           {Number.isFinite(aircraftLimit) ? ` · ${list.length} of ${aircraftLimit} on plan` : ""}
         </p>
@@ -222,7 +222,7 @@ export function FleetManager({
         ))}
         {list.length === 0 && (
           <Card className="sm:col-span-2 lg:col-span-3 space-y-3">
-            <p className="text-sm text-[#c8c2b8]">
+            <p className="text-sm text-pp-secondary">
               No aircraft yet. Add a tail number to open the Tail Number Dashboard with ADs,
               life-limited parts, and invoices.
             </p>
@@ -234,7 +234,7 @@ export function FleetManager({
       </div>
 
       {atCap && (
-        <p className="text-xs text-[#B45309]">
+        <p className="text-xs text-pp-amber">
           Starter plan limit reached. Upgrade to Professional for unlimited tails.
         </p>
       )}
@@ -249,18 +249,18 @@ export function FleetManager({
             if (e.target === e.currentTarget) closeModal();
           }}
         >
-          <div className="w-full max-w-md border border-[#3d3d3d] bg-[#0a0a0a] p-6">
+          <div className="w-full max-w-md border border-pp-border-strong bg-pp-bg p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[10px] uppercase tracking-wider text-[#8d877e]">Fleet</p>
-                <h2 id="add-aircraft-title" className="mt-1 text-xl font-semibold text-white">
+                <p className="text-xs text-pp-muted">Fleet</p>
+                <h2 id="add-aircraft-title" className="mt-1 text-xl font-semibold text-pp-text">
                   Add aircraft
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={closeModal}
-                className="text-sm text-[#c8c2b8] hover:text-white"
+                className="text-sm text-pp-secondary hover:text-pp-text"
               >
                 Close
               </button>
@@ -280,13 +280,13 @@ export function FleetManager({
                 />
               </Field>
               {lookingUp && (
-                <p className="text-xs text-[#8d877e]">Looking up registry…</p>
+                <p className="text-xs text-pp-muted">Looking up registry…</p>
               )}
               {lookupNote && !lookingUp && (
-                <p className="text-xs text-[#c8c2b8]">{lookupNote}</p>
+                <p className="text-xs text-pp-secondary">{lookupNote}</p>
               )}
               {previewAds != null && previewAds > 0 && (
-                <p className="text-xs text-[#B45309]">
+                <p className="text-xs text-pp-amber">
                   {previewAds} open AD{previewAds === 1 ? "" : "s"} will be linked on save
                 </p>
               )}
@@ -375,7 +375,7 @@ export function FleetManager({
                   />
                 </Field>
               </div>
-              {err && <p className="text-xs text-[#FFE4E6]">{err}</p>}
+              {err && <p className="text-xs text-pp-danger-fg">{err}</p>}
               <div className="flex flex-wrap gap-2 pt-2">
                 <button type="submit" disabled={busy || lookingUp} className={btnPrimary}>
                   {busy ? "Adding…" : "Add to fleet"}

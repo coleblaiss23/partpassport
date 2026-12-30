@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "crypto";
 import { prisma } from "@/lib/prisma";
 import { SESSION_COOKIE, readSession } from "@/lib/session";
 import { requireAdmin } from "@/lib/adminAuth";
+import { bumpOrgActivity } from "@/lib/orgActivity";
 
 export const hashKey = (k: string) => createHash("sha256").update(k).digest("hex");
 export const newApiKey = () => "pp_live_" + randomBytes(24).toString("hex");
@@ -31,6 +32,7 @@ export async function orgFromApiKey(raw: string) {
  });
  if (!key || key.revokedAt || !key.organization.active) return null;
  void prisma.apiKey.update({ where: { id: key.id }, data: { lastUsedAt: new Date() } }).catch(() => {});
+ void bumpOrgActivity(key.organizationId, { apiCalls: 1, actorId: `apikey:${key.id}` }).catch(() => {});
  return key.organization;
 }
 

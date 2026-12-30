@@ -25,7 +25,7 @@ export function PageShell({
   return (
     <main className={`${WIDTH[width]} space-y-8`}>
       <div>
-        <p className="pp-track text-[11px] uppercase tracking-[0.32em] text-[#c4893a]">{eyebrow}</p>
+        <p className="text-sm text-pp-secondary">{eyebrow}</p>
         <div className="mt-3">
           <PageHeader title={title} subtitle={subtitle} actions={actions} />
         </div>

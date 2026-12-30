@@ -1,0 +1,342 @@
+openapi: 3.0.3
+info:
+  title: SerialAV Integration API
+  version: "1"
+  description: |
+    Stable customer integration routes. Authenticate with
+    `Authorization: Bearer pp_live_…`. Responses include `X-API-Version: 1`.
+    Record consistency only; not an airworthiness determination.
+servers:
+  - url: https://{host}
+    variables:
+      host:
+        default: localhost:3000
+paths:
+  /api/health:
+    get:
+      operationId: getHealth
+      summary: Liveness and config booleans
+      security: []
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+        "503":
+          description: Unhealthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+  /api/organizations:
+    get:
+      operationId: listOrganizations
+      summary: List active organizations
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Organization list
+          headers:
+            X-API-Version:
+              schema:
+                type: string
+                example: "1"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [organizations]
+                properties:
+                  organizations:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, name]
+                      properties:
+                        id: { type: string }
+                        name: { type: string }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/parts/prepare:
+    post:
+      operationId: preparePart
+      summary: Prepare CREATED draft
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [partNumber, serialNumber]
+              properties:
+                partNumber: { type: string }
+                serialNumber: { type: string }
+                description: { type: string, nullable: true }
+                certificateHash: { type: string, nullable: true }
+      responses:
+        "200":
+          description: Draft ready to sign
+          headers:
+            X-API-Version:
+              schema: { type: string, example: "1" }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [draft]
+                properties:
+                  draft: { type: object }
+                  warning: { type: string }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/Error"
+  /api/parts:
+    post:
+      operationId: commitPart
+      summary: Commit signed CREATED draft
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [draft, signature]
+              properties:
+                draft: { type: object }
+                signature: { type: string }
+      responses:
+        "201":
+          description: Part registered
+          headers:
+            X-API-Version:
+              schema: { type: string, example: "1" }
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  part: { type: object }
+                  event: { type: object }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/Error"
+  /api/parts/{id}/events/prepare:
+    post:
+      operationId: preparePartEvent
+      summary: Prepare next event draft
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Draft
+          headers:
+            X-API-Version:
+              schema: { type: string, example: "1" }
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  draft: { type: object }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/parts/{id}/events:
+    post:
+      operationId: commitPartEvent
+      summary: Commit signed event (not CREATED)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "201":
+          description: Event appended
+          headers:
+            X-API-Version:
+              schema: { type: string, example: "1" }
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  event: { type: object }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/parts/batch/prepare:
+    post:
+      operationId: preparePartBatch
+      summary: Bulk prepare drafts
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Batch prepare results
+          headers:
+            X-API-Version:
+              schema: { type: string, example: "1" }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [results, allowance]
+                properties:
+                  results: { type: array, items: { type: object } }
+                  allowance: { type: integer }
+        "429":
+          $ref: "#/components/responses/Error"
+  /api/parts/batch:
+    post:
+      operationId: commitPartBatch
+      summary: Bulk commit signed drafts
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Batch commit results
+          headers:
+            X-API-Version:
+              schema: { type: string, example: "1" }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [results]
+                properties:
+                  results: { type: array, items: { type: object } }
+        "429":
+          $ref: "#/components/responses/Error"
+  /api/certificates/analyze:
+    post:
+      operationId: analyzeCertificate
+      summary: Analyze certificate PDF
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Extracted fields and findings
+          headers:
+            X-API-Version:
+              schema: { type: string, example: "1" }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, mode, certificateHash, extracted, redFlags, usage]
+                properties:
+                  id: { type: string }
+                  mode: { type: string }
+                  certificateHash: { type: string }
+                  extracted: { type: object }
+                  redFlags:
+                    type: array
+                    items: { type: string }
+                  avl: { type: object, nullable: true }
+                  usage:
+                    type: object
+                    required: [used, limit]
+                    properties:
+                      used: { type: integer }
+                      limit: { type: integer }
+                  warning: { type: string }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+  /api/verify/{partNumber}/{serial}:
+    get:
+      operationId: verifyPart
+      summary: Public part chain verify
+      security: []
+      parameters:
+        - name: partNumber
+          in: path
+          required: true
+          schema: { type: string }
+        - name: serial
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Verification result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [partNumber, serialNumber, valid, eventsCount]
+                properties:
+                  partNumber: { type: string }
+                  serialNumber: { type: string }
+                  valid: { type: boolean }
+                  eventsCount: { type: integer }
+                  events: { type: array, items: { type: object } }
+        "404":
+          $ref: "#/components/responses/Error"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: pp_live_
+  responses:
+    Unauthorized:
+      description: Missing or invalid credentials
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+    Health:
+      type: object
+      required: [ok, database, storage, config]
+      properties:
+        ok: { type: boolean }
+        database: { type: boolean }
+        storage: { type: boolean }
+        config: { type: boolean }
+        db: { type: boolean }
+        stripeConfigured: { type: boolean }
+        storageConfigured: { type: boolean }
+        emailConfigured: { type: boolean }
+        sentryConfigured: { type: boolean }

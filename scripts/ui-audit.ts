@@ -1,6 +1,6 @@
 /**
  * npm run ui:audit — fails on design-system drift (rounded corners, rogue shadows,
- * Tailwind palette colors, bg-white outside allowlisted document chrome).
+ * Tailwind palette colors, bg-white outside allowlisted document chrome, glass blur).
  */
 import { readdirSync, readFileSync, statSync } from "fs";
 import { join, relative } from "path";
@@ -11,7 +11,10 @@ const ALLOW_WHITE = new Set([
   "src/app/dashboard/check/page.tsx",
 ]);
 const ALLOW_ROUNDED_FULL = true; // spinner / avatar dots if ever needed
-const ALLOW_SHADOW = [/shadow-\[inset_0_-1px_0_0_#c4893a\]/];
+const ALLOW_SHADOW = [
+  /shadow-\[inset_0_-1px_0_0_#c4893a\]/,
+  /shadow-\[inset_0_-1px_0_0_var\(--pp-amber\)\]/,
+];
 
 const PALETTE =
   /\b(bg|text|border|ring|from|to|via)-(red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-\d{2,3}\b/g;
@@ -52,6 +55,9 @@ for (const abs of walk(ROOT)) {
     }
     if (/\bbg-white\b/.test(text) && !ALLOW_WHITE.has(file)) {
       hits.push({ file, line, text: text.trim(), rule: "bg-white" });
+    }
+    if (/\bbackdrop-blur(?:-\w+)?\b/.test(text)) {
+      hits.push({ file, line, text: text.trim(), rule: "backdrop-blur" });
     }
   });
 }

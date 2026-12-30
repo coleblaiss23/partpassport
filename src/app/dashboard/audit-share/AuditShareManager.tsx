@@ -93,9 +93,9 @@ export function AuditShareManager({
       />
 
       <Card className="space-y-4">
-        <h2 className="font-medium text-white">Create secure share link</h2>
+        <h2 className="font-medium text-pp-text">Create secure share link</h2>
         <form onSubmit={create} className="space-y-3">
-          <label className="block text-xs text-[#c8c2b8]">
+          <label className="block text-xs text-pp-secondary">
             Package type
             <select
               className={`${inputCls} mt-1`}
@@ -109,7 +109,7 @@ export function AuditShareManager({
               <option value="PART_PASSPORT">Part passport (chain)</option>
             </select>
           </label>
-          <label className="block text-xs text-[#c8c2b8]">
+          <label className="block text-xs text-pp-secondary">
             Resource
             <select
               required
@@ -126,7 +126,7 @@ export function AuditShareManager({
             </select>
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block text-xs text-[#c8c2b8]">
+            <label className="block text-xs text-pp-secondary">
               Label (optional)
               <input
                 className={`${inputCls} mt-1`}
@@ -135,7 +135,7 @@ export function AuditShareManager({
                 placeholder="Airline QA review"
               />
             </label>
-            <label className="block text-xs text-[#c8c2b8]">
+            <label className="block text-xs text-pp-secondary">
               Expires in (hours)
               <input
                 className={`${inputCls} mt-1`}
@@ -150,15 +150,15 @@ export function AuditShareManager({
           <button type="submit" disabled={pending || !resourceId} className={btnPrimary}>
             {pending ? "Encrypting…" : "Generate encrypted link"}
           </button>
-          {err && <p className="text-sm text-[#FFE4E6]">{err}</p>}
+          {err && <p className="text-sm text-pp-danger-fg">{err}</p>}
         </form>
 
         {freshUrl && (
-          <div className="border border-[#1F6B47] bg-[#14281F] p-3">
-            <p className="text-xs text-[#c8c2b8]">
+          <div className="border-l-2 border-l-pp-pass bg-pp-surface p-3 pl-4">
+            <p className="text-xs text-pp-secondary">
               Copy this link now — the full token is shown once.
             </p>
-            <p className="pp-track mt-2 break-all text-sm text-white">{freshUrl}</p>
+            <p className="pp-track mt-2 break-all text-sm text-pp-text">{freshUrl}</p>
             <button
               type="button"
               className={`${btnSecondary} mt-2`}
@@ -171,35 +171,35 @@ export function AuditShareManager({
       </Card>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-medium text-white">Active &amp; recent shares</h2>
+        <h2 className="text-lg font-medium text-pp-text">Active &amp; recent shares</h2>
         {shares.length === 0 ? (
           <Card>
-            <p className="text-sm text-[#c8c2b8]">No share links yet.</p>
+            <p className="text-sm text-pp-secondary">No share links yet.</p>
           </Card>
         ) : (
-          <div className="overflow-hidden border border-[#2c2c2c]">
-            <table className="w-full text-sm">
-              <thead className="bg-[#111111] text-left text-xs uppercase tracking-wider text-[#8d877e]">
+          <div className="pp-table-shell overflow-x-auto">
+            <table className="pp-table">
+              <thead>
                 <tr>
-                  <th className="px-4 py-3">Label</th>
-                  <th className="px-4 py-3">Type</th>
-                  <th className="px-4 py-3">Expires</th>
-                  <th className="px-4 py-3">State</th>
-                  <th className="px-4 py-3"></th>
+                  <th>Label</th>
+                  <th>Type</th>
+                  <th>Expires</th>
+                  <th>State</th>
+                  <th></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#2c2c2c]">
+              <tbody>
                 {shares.map((s) => {
                   const expired = new Date(s.expiresAt).getTime() < now;
                   const revoked = !!s.revokedAt;
                   return (
-                    <tr key={s.id} className="bg-[#0a0a0a]">
-                      <td className="px-4 py-3 text-white">{s.label || "—"}</td>
-                      <td className="px-4 py-3 text-[#c8c2b8]">{s.packageType}</td>
-                      <td className="pp-track px-4 py-3 text-[#c8c2b8]">
+                    <tr key={s.id}>
+                      <td className="font-medium text-pp-text">{s.label || "—"}</td>
+                      <td className="text-pp-secondary">{s.packageType}</td>
+                      <td className="pp-num">
                         {s.expiresAt.slice(0, 16).replace("T", " ")}
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
                         {revoked ? (
                           <Badge tone="slate">Revoked</Badge>
                         ) : expired ? (
@@ -208,13 +208,13 @@ export function AuditShareManager({
                           <Badge tone="green">Active</Badge>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="text-right">
                         {!revoked && !expired && (
                           <button
                             type="button"
                             disabled={pending}
                             onClick={() => revoke(s.id)}
-                            className="text-xs text-[#FFE4E6] hover:underline"
+                            className="text-xs text-pp-danger-fg hover:underline"
                           >
                             Revoke
                           </button>

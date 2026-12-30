@@ -26,9 +26,9 @@ function SignupForm() {
 
   if (!SELF_SERVE) {
     return (
-      <Card className="w-full space-y-3 p-6 text-sm text-[#c8c2b8]">
+      <Card className="w-full space-y-3 p-6 text-sm text-pp-secondary">
         <p>Redirecting to request access…</p>
-        <a href={`/request-access?plan=${plan.toLowerCase()}`} className="text-[#c4893a] hover:underline">
+        <a href={`/request-access?plan=${plan.toLowerCase()}`} className="text-pp-amber hover:underline">
           Continue to request access
         </a>
       </Card>
@@ -76,8 +76,8 @@ function SignupForm() {
   return (
     <Card className="space-y-6">
       <div className="space-y-2 text-center">
-        <h1 className="text-xl font-semibold text-white">Create your organization</h1>
-        <p className="text-sm text-[#c8c2b8]">
+        <h1 className="text-xl font-semibold text-pp-text">Create your organization</h1>
+        <p className="text-sm text-pp-secondary">
           Get started on {planName} (${DEFAULT_LIMITS[plan].priceMonthly}/mo). 14-day free
           trial. Card required. You won&apos;t be charged until the trial ends. Cancel anytime in
           Billing.
@@ -85,7 +85,7 @@ function SignupForm() {
       </div>
       <form onSubmit={handleSignup} className="space-y-4">
         <div className="space-y-1">
-          <label className="text-xs font-medium text-[#c8c2b8]">Company / Repair Station Name</label>
+          <label className="text-xs font-medium text-pp-secondary">Company / Repair Station Name</label>
           <input
             className={inputCls}
             placeholder="e.g. Apex Aero Repair"
@@ -96,7 +96,7 @@ function SignupForm() {
           />
         </div>
         <div className="space-y-1">
-          <label className="text-xs font-medium text-[#c8c2b8]">Work email</label>
+          <label className="text-xs font-medium text-pp-secondary">Work email</label>
           <input
             className={inputCls}
             type="email"
@@ -107,13 +107,13 @@ function SignupForm() {
             disabled={busy}
           />
         </div>
-        {err && <p className="text-xs text-[#FFE4E6]">{err}</p>}
+        {err && <p className="text-xs text-pp-danger-fg">{err}</p>}
         <button type="submit" disabled={busy} className={`${btnPrimary} w-full`}>
           {busy ? "Setting up..." : "Continue to Payment"}
         </button>
       </form>
       <div className="text-center">
-        <a href="/connect" className="text-xs text-[#c8c2b8] hover:text-white">
+        <a href="/connect" className="text-xs text-pp-secondary hover:text-pp-text">
           Already have an API key or existing org? Connect here
         </a>
       </div>
@@ -124,7 +124,7 @@ function SignupForm() {
 export default function SignupPage() {
   return (
     <main className="mx-auto flex min-h-[70vh] max-w-md items-center px-4 py-12">
-      <Suspense fallback={<Card className="w-full p-6 text-sm text-[#c8c2b8]">Loading…</Card>}>
+      <Suspense fallback={<Card className="w-full p-6 text-sm text-pp-secondary">Loading…</Card>}>
         <SignupForm />
       </Suspense>
     </main>

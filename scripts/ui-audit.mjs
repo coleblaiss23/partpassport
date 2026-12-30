@@ -9,7 +9,11 @@ const ALLOW_WHITE = new Set([
   "src/app/sample-report/SampleReportClient.tsx",
   "src/app/dashboard/check/page.tsx",
 ]);
-const ALLOW_SHADOW = [/shadow-\[inset_0_-1px_0_0_#c4893a\]/];
+const ALLOW_SHADOW = [
+  /shadow-\[inset_0_-1px_0_0_#c4893a\]/,
+  /shadow-\[inset_0_-1px_0_0_var\(--pp-amber\)\]/,
+  /shadow-\[inset_0_-2px_0_0_var\(--pp-amber\)\]/,
+];
 
 const PALETTE =
   /\b(bg|text|border|ring|from|to|via)-(red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-\d{2,3}\b/g;
@@ -31,9 +35,9 @@ for (const abs of walk(ROOT)) {
   lines.forEach((text, i) => {
     const line = i + 1;
     if (/\brounded(?:-\[[^\]]+\]|-(?!none\b)[a-z0-9[\]./-]+)?\b/.test(text)) {
-      const onlyFull = /\brounded-full\b/.test(text) && !text.replace(/rounded-full/g, "").match(/\brounded\b/);
-      const onlyNone = /\brounded-none\b/.test(text) && !text.replace(/rounded-none/g, "").match(/\brounded\b/);
-      if (!onlyFull && !onlyNone && /\brounded\b/.test(text)) {
+      // Design-system radius token `rounded-pp` is required; flag other rounded-* utilities.
+      const withoutAllowed = text.replace(/\brounded-(?:pp|none|full)\b/g, "");
+      if (/\brounded(?:-\[[^\]]+\]|-[a-z0-9[\]./-]+)?\b/.test(withoutAllowed)) {
         hits.push({ file, line, text: text.trim(), rule: "rounded" });
       }
     }
@@ -46,6 +50,9 @@ for (const abs of walk(ROOT)) {
     }
     if (/\bbg-white\b/.test(text) && !ALLOW_WHITE.has(file)) {
       hits.push({ file, line, text: text.trim(), rule: "bg-white" });
+    }
+    if (/\bbackdrop-blur(?:-\w+)?\b/.test(text)) {
+      hits.push({ file, line, text: text.trim(), rule: "backdrop-blur" });
     }
   });
 }

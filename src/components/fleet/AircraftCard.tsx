@@ -15,12 +15,12 @@ export function AircraftCard({ aircraft }: { aircraft: AircraftListItem }) {
   return (
     <Link
       href={`/dashboard/fleet/${encodeURIComponent(aircraft.tailNumber)}`}
-      className="block border border-[#2c2c2c] bg-[#111111] p-4 transition hover:border-[#c8c2b8]"
+      className="block border border-pp-border bg-pp-surface p-4 transition hover:border-pp-secondary"
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="pp-track text-lg font-semibold text-white">{aircraft.tailNumber}</p>
-          <p className="mt-0.5 text-sm text-[#c8c2b8]">
+          <p className="pp-track text-lg font-semibold text-pp-text">{aircraft.tailNumber}</p>
+          <p className="mt-0.5 text-sm text-pp-secondary">
             {aircraft.make} {aircraft.model}
             {aircraft.year != null ? ` · ${aircraft.year}` : ""}
           </p>
@@ -32,7 +32,7 @@ export function AircraftCard({ aircraft }: { aircraft: AircraftListItem }) {
         )}
       </div>
       {aircraft.airframeHours != null && (
-        <p className="mt-3 text-xs text-[#8d877e]">
+        <p className="mt-3 text-xs text-pp-muted">
           Airframe {aircraft.airframeHours.toLocaleString()} h
         </p>
       )}

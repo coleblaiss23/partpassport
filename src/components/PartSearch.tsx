@@ -20,9 +20,7 @@ export default function PartSearch({ compact = false }: { compact?: boolean }) {
  >
  <div className={compact ? "grid gap-3" : "grid gap-3 sm:grid-cols-[1fr_1fr_auto]"}>
  <label className="block">
- <span className="mb-1.5 block text-[10px] uppercase tracking-widest text-[#8d877e]">
- Part number
- </span>
+ <span className="mb-1.5 block text-sm text-pp-secondary">Part number</span>
  <input
  className={`${inputCls} h-11 pp-track`}
  placeholder="e.g. APV-7742-101"
@@ -33,9 +31,7 @@ export default function PartSearch({ compact = false }: { compact?: boolean }) {
  />
  </label>
  <label className="block">
- <span className="mb-1.5 block text-[10px] uppercase tracking-widest text-[#8d877e]">
- Serial number
- </span>
+ <span className="mb-1.5 block text-sm text-pp-secondary">Serial number</span>
  <input
  className={`${inputCls} h-11 pp-track`}
  placeholder="e.g. SN-2026-0491"

@@ -1,4 +1,4 @@
-import { Badge, Card } from "@/components/ui";
+import { Badge } from "@/components/ui";
 
 export type LlpRow = {
   id: string;
@@ -21,50 +21,50 @@ function overdue(row: LlpRow): boolean {
 export function LifeLimitedTab({ items }: { items: LlpRow[] }) {
   if (items.length === 0) {
     return (
-      <Card>
-        <p className="text-sm text-[#c8c2b8]">
+      <div className="border border-pp-border bg-pp-bg p-5">
+        <p className="text-sm text-pp-secondary">
           No life-limited components tracked on this airframe yet. Add BRS repacks, hoses,
           magnetos, or hour-based overhauls from uploads or manually.
         </p>
-      </Card>
+      </div>
     );
   }
 
   return (
-    <Card className="overflow-x-auto">
-      <table className="w-full text-left text-sm">
-        <thead className="text-xs text-[#8d877e]">
+    <div className="pp-table-shell overflow-x-auto">
+      <table className="pp-table">
+        <thead>
           <tr>
-            <th className="pb-2 font-medium">Component</th>
-            <th className="pb-2 font-medium">Basis</th>
-            <th className="pb-2 font-medium">Due / remaining</th>
-            <th className="pb-2 font-medium">Last complied</th>
+            <th>Component</th>
+            <th>Basis</th>
+            <th>Due / remaining</th>
+            <th>Last complied</th>
           </tr>
         </thead>
         <tbody>
           {items.map((row) => (
-            <tr key={row.id} className="border-t border-[#2c2c2c]">
-              <td className="py-2 pr-3">
-                <p className="font-medium text-white">{row.name}</p>
-                <p className="text-xs text-[#8d877e]">{row.category}</p>
+            <tr key={row.id}>
+              <td>
+                <p className="font-medium text-pp-text">{row.name}</p>
+                <p className="mt-0.5 text-xs text-pp-muted">{row.category}</p>
               </td>
-              <td className="py-2 pr-3">
+              <td>
                 <Badge tone={overdue(row) ? "red" : "slate"}>{row.limitBasis}</Badge>
               </td>
-              <td className="pp-track py-2 pr-3 text-[#c8c2b8]">
+              <td className="pp-num">
                 {row.dueAt
                   ? new Date(row.dueAt).toLocaleDateString()
                   : row.intervalHours != null && row.currentHours != null
                     ? `${Math.max(0, row.intervalHours - row.currentHours).toFixed(1)} h rem`
                     : "—"}
               </td>
-              <td className="pp-track py-2 text-[#c8c2b8]">
+              <td className="pp-num">
                 {row.lastCompliedAt ? new Date(row.lastCompliedAt).toLocaleDateString() : "—"}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-    </Card>
+    </div>
   );
 }

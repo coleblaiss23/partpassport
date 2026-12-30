@@ -4,6 +4,9 @@ import { getSessionOrg } from "@/lib/sessionOrg";
 import { prisma } from "@/lib/prisma";
 import { canUseFeature } from "@/lib/planLimits";
 import { getStorage, storageUnavailableReason } from "@/lib/storage";
+import { bumpOrgActivity } from "@/lib/orgActivity";
+import { captureServerError } from "@/lib/sentryReport";
+import { serverLog } from "@/lib/serverLog";
 import type { DocumentKind } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
@@ -98,7 +101,15 @@ export async function POST(request: Request) {
   try {
     await getStorage().put(storageKey, buf, mimeType);
   } catch (e) {
-    console.error("[uploads] storage put failed", e);
+    serverLog("storage_error", {
+      organizationId: org.id,
+      message: e instanceof Error ? e.message.slice(0, 200) : "unknown",
+    });
+    void captureServerError(e, {
+      organizationId: org.id,
+      tags: { area: "storage" },
+      request,
+    });
     return NextResponse.json({ error: "Could not store file" }, { status: 502 });
   }
 
@@ -116,6 +127,7 @@ export async function POST(request: Request) {
       sha256,
     },
   });
+  void bumpOrgActivity(org.id, { certificateUploads: 1 }).catch(() => {});
 
   return NextResponse.json(
     {

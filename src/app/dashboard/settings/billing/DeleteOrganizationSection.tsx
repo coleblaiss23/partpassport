@@ -32,19 +32,19 @@ export function DeleteOrganizationSection({ orgName }: { orgName: string }) {
  }
 
  return (
- <Card className="border-[#9F1239] bg-[#1A0A10] space-y-4">
- <h2 className="text-base font-semibold text-[#FFE4E6]">Danger Zone</h2>
- <p className="text-sm text-[#c8c2b8]">Permanently delete organization and all data.</p>
+ <Card className="border-pp-danger bg-pp-danger-bg space-y-4">
+ <h2 className="text-base font-semibold text-pp-danger-fg">Danger Zone</h2>
+ <p className="text-sm text-pp-secondary">Permanently delete organization and all data.</p>
  <form onSubmit={handleDelete} className="space-y-3 max-w-md">
  <input
  type="text"
  value={confirmName}
  onChange={(e) => setConfirmName(e.target.value)}
- className="w-full border border-[#3d3d3d] bg-[#111111] px-3 py-2 text-sm text-white"
+ className="w-full border border-pp-border-strong bg-pp-surface px-3 py-2 text-sm text-pp-text"
  placeholder={orgName}
  />
- {err && <p className="text-xs text-[#FFE4E6]">{err}</p>}
- <button type="submit" disabled={busy || confirmName !== orgName} className="bg-[#9F1239] px-4 py-2 text-sm text-white hover:bg-[#9F1239] disabled:opacity-50">
+ {err && <p className="text-xs text-pp-danger-fg">{err}</p>}
+ <button type="submit" disabled={busy || confirmName !== orgName} className="bg-pp-danger px-4 py-2 text-sm text-white hover:bg-pp-danger disabled:opacity-50">
  {busy ? "Deleting..." : "Delete Organization"}
  </button>
  </form>

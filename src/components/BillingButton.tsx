@@ -30,7 +30,7 @@ export default function BillingButton() {
  <button onClick={open} disabled={busy} className={`${btnSecondary} w-full`}>
  {busy ? "Opening…" : "Manage billing and invoices"}
  </button>
- {err && <p className="text-xs text-[#FFE4E6]">{err}</p>}
+ {err && <p className="text-xs text-pp-danger-fg">{err}</p>}
  </div>
  );
 }

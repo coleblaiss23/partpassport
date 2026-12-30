@@ -64,22 +64,20 @@ export default async function BillingPage({
       }
     >
       {trialLabel && (
-        <p className="border border-[#c4893a] bg-[#1c1408] px-3 py-2 text-sm text-[#ffedd5]">
+        <p className="border border-pp-amber bg-pp-warn-bg px-3 py-2 text-sm text-pp-warn-fg">
           {trialLabel}. Card on file — you won&apos;t be charged until the trial ends. Cancel
           anytime below or in the Stripe portal.
         </p>
       )}
 
       {params.updated && (
-        <p className="border border-[#1F6B47] bg-[#14281F] px-3 py-2 text-sm text-white">
+        <p className="border-l-2 border-l-pp-pass bg-pp-surface py-2 pl-4 pr-3 text-sm text-pp-text">
           Plan set to {params.updated}.
         </p>
       )}
 
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-[#8d877e]">
-          Choose a plan
-        </h2>
+        <h2 className="text-sm font-medium text-pp-text">Choose a plan</h2>
         <PricingMatrix
           currentPlan={organization.plan}
           orgId={organization.name ? org.id : null}
@@ -90,17 +88,17 @@ export default async function BillingPage({
       </section>
 
       <Card className="space-y-2">
-        <h2 className="text-sm font-semibold text-white">Shortcuts</h2>
+        <h2 className="text-sm font-semibold text-pp-text">Shortcuts</h2>
         <div className="flex flex-wrap gap-2 text-sm">
-          <Link href="/dashboard" className="text-[#1F6B47] hover:underline">
+          <Link href="/dashboard" className="text-pp-pass hover:underline">
             Dashboard
           </Link>
-          <span className="text-[#8d877e]">·</span>
-          <Link href="/dashboard/records" className="text-[#1F6B47] hover:underline">
+          <span className="text-pp-muted">·</span>
+          <Link href="/dashboard/records" className="text-pp-pass hover:underline">
             Manage records
           </Link>
-          <span className="text-[#8d877e]">·</span>
-          <Link href="/pricing" className="text-[#1F6B47] hover:underline">
+          <span className="text-pp-muted">·</span>
+          <Link href="/pricing" className="text-pp-pass hover:underline">
             Public pricing
           </Link>
         </div>

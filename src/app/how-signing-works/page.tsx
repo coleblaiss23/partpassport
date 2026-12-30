@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PageShell } from "@/components/PageShell";
 import { Card, btnSecondary } from "@/components/ui";
 
-export const metadata = { title: "How signing works | PartPassport" };
+export const metadata = { title: "How signing works | SerialAV" };
 
 export default function HowSigningWorksPage() {
   return (
@@ -12,7 +12,7 @@ export default function HowSigningWorksPage() {
       subtitle="Plain language for quality managers. No cryptography degree required."
       width="narrow"
     >
-      <Card className="space-y-4 text-sm leading-relaxed text-[#c8c2b8]">
+      <Card className="space-y-4 text-sm leading-relaxed text-pp-secondary">
         <p>
           Each custody event is signed in your browser with an Ed25519 private key that never leaves
           the device. We store only your public key.
@@ -22,7 +22,7 @@ export default function HowSigningWorksPage() {
           anyone alters history, the chain breaks and the public verify page shows it as invalid.
         </p>
         <p>
-          PartPassport checks whether records are consistent. It does not determine airworthiness —
+          SerialAV checks whether records are consistent. It does not determine airworthiness —
           only authorized persons do that.
         </p>
       </Card>

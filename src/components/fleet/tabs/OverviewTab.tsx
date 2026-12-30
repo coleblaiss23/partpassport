@@ -25,36 +25,36 @@ export function OverviewTab({ aircraft }: { aircraft: AircraftOverview }) {
         <Stat label="Pending invoices" value={String(aircraft.pendingInvoices)} />
       </div>
       <Card>
-        <h3 className="text-sm font-medium text-white">Identity</h3>
+        <h3 className="text-sm font-medium text-pp-text">Identity</h3>
         <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
           <div>
-            <dt className="text-[#8d877e]">Make / Model</dt>
-            <dd className="text-white">
+            <dt className="text-pp-muted">Make / Model</dt>
+            <dd className="text-pp-text">
               {aircraft.make} {aircraft.model}
               {aircraft.series ? ` ${aircraft.series}` : ""}
             </dd>
           </div>
           <div>
-            <dt className="text-[#8d877e]">Year</dt>
-            <dd className="text-white">{aircraft.year ?? "—"}</dd>
+            <dt className="text-pp-muted">Year</dt>
+            <dd className="text-pp-text">{aircraft.year ?? "—"}</dd>
           </div>
           <div>
-            <dt className="text-[#8d877e]">Serial</dt>
-            <dd className="pp-track text-white">{aircraft.serialNumber ?? "—"}</dd>
+            <dt className="text-pp-muted">Serial</dt>
+            <dd className="pp-track text-pp-text">{aircraft.serialNumber ?? "—"}</dd>
           </div>
           <div>
-            <dt className="text-[#8d877e]">Engine</dt>
-            <dd className="text-white">{aircraft.engineModel ?? "—"}</dd>
+            <dt className="text-pp-muted">Engine</dt>
+            <dd className="text-pp-text">{aircraft.engineModel ?? "—"}</dd>
           </div>
           <div>
-            <dt className="text-[#8d877e]">Airframe hours</dt>
-            <dd className="pp-track text-white">
+            <dt className="text-pp-muted">Airframe hours</dt>
+            <dd className="pp-track text-pp-text">
               {aircraft.airframeHours != null ? aircraft.airframeHours.toLocaleString() : "—"}
             </dd>
           </div>
           <div>
-            <dt className="text-[#8d877e]">Hobbs</dt>
-            <dd className="pp-track text-white">
+            <dt className="text-pp-muted">Hobbs</dt>
+            <dd className="pp-track text-pp-text">
               {aircraft.hobbsHours != null ? aircraft.hobbsHours.toLocaleString() : "—"}
             </dd>
           </div>

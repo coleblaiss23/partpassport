@@ -37,8 +37,8 @@ export default function ConnectPage() {
     >
       {v.org && (
         <Card className="flex items-center justify-between gap-3">
-          <p className="text-sm text-[#c8c2b8]">
-            Connected as <span className="font-medium text-white">{v.org.name}</span>
+          <p className="text-sm text-pp-secondary">
+            Connected as <span className="font-medium text-pp-text">{v.org.name}</span>
           </p>
           <Link href="/dashboard" className={btnSecondary}>
             Go to dashboard
@@ -86,7 +86,7 @@ export default function ConnectPage() {
             />
           </Field>
           {err && (
-            <p className="border border-[#9F1239] bg-[#1A0A10] p-3 text-sm text-[#FFE4E6]">{err}</p>
+            <p className="border border-pp-danger bg-pp-danger-bg p-3 text-sm text-pp-danger-fg">{err}</p>
           )}
           <button className={btnPrimary} disabled={busy}>
             {busy ? "Connecting…" : "Connect organization"}
@@ -94,18 +94,18 @@ export default function ConnectPage() {
         </form>
       </Card>
       <Card className="space-y-2">
-        <h2 className="text-sm font-semibold text-white">Lost passphrase?</h2>
-        <p className="text-xs leading-relaxed text-[#8d877e]">
+        <h2 className="text-sm font-semibold text-pp-text">Lost passphrase?</h2>
+        <p className="text-xs leading-relaxed text-pp-muted">
           We cannot recover your passphrase. If your organization has not recorded any custody
           events yet, regenerate keys from{" "}
-          <Link href="/dashboard/setup" className="text-[#c4893a] hover:underline">
+          <Link href="/dashboard/setup" className="text-pp-amber hover:underline">
             /dashboard/setup
           </Link>
           . After events exist, contact support — key rotation with signed history is not available
           yet.
         </p>
       </Card>
-      <p className="text-xs text-[#8d877e]">
+      <p className="text-xs text-pp-muted">
         Testing locally? Run <code className="font-mono">npm run seed:demo</code> and read{" "}
         <code className="font-mono">demo-credentials.json</code> for demo keys.
       </p>

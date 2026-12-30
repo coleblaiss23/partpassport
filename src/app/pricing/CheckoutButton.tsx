@@ -45,10 +45,10 @@ export function CheckoutButton({ orgId }: { orgId: string | null }) {
       <button type="button" onClick={handleClick} disabled={busy} className={`${btnPrimary} w-full`}>
         {busy ? "Starting…" : "Get Professional"}
       </button>
-      {err && <p className="text-xs text-[#FFE4E6]">{err}</p>}
+      {err && <p className="text-xs text-pp-danger-fg">{err}</p>}
       <a
         href="/checkout?plan=PROFESSIONAL"
-        className="block text-center text-xs text-[#8d877e] hover:text-[#c8c2b8]"
+        className="block text-center text-xs text-pp-muted hover:text-pp-secondary"
       >
         Open checkout page
       </a>

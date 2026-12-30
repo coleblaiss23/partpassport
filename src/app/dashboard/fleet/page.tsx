@@ -6,7 +6,7 @@ import { FleetManager } from "@/components/fleet/FleetManager";
 import { aircraftLimit } from "@/lib/planLimits";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Fleet | PartPassport" };
+export const metadata = { title: "Fleet | SerialAV" };
 
 export default async function FleetPage() {
   const org = await getSessionOrg();

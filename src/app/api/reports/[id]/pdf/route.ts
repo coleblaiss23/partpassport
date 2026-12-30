@@ -25,7 +25,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
  });
  y -= size + 6;
  };
- draw("PartPassport — Certificate Audit Report", 16, true);
+ draw("SerialAV — Certificate Audit Report", 16, true);
  y -= 8;
  draw(`Organization: ${check.organization.name}`);
  draw(`Generated: ${check.createdAt.toISOString().slice(0, 10)}`);

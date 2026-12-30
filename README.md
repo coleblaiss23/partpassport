@@ -1,9 +1,9 @@
-# PartPassport
+# SerialAV
 
 Release certificate review and tamper-evident lifecycle records for aircraft parts.
 
 - **Certificate check:** reads FAA 8130-3 and EASA Form 1 PDFs, applies deterministic checks (signature, dates, serial consistency), and matches part numbers against imported safety data.
-- **Part passports:** every event is hash-chained and signed with the recording organization's Ed25519 key. Private keys are used in the browser only and are never stored on the server.
+- **Signed custody:** every event is hash-chained and signed with the recording organization's Ed25519 key. Private keys are used in the browser only and are never stored on the server.
 - **Public verification:** anyone can look up a part number and serial and re-verify the whole chain.
 
 ## Stack
@@ -25,11 +25,14 @@ Create an organization: `npm run org:create -- "Company name" [PILOT|PRO|ENTERPR
 ## Quality gates
 
 ```bash
-npm run check             # lint, typecheck, unit tests
+npm run check             # lint, typecheck, unit tests, ui:audit
 npm run doctor            # environment and database health
 npm run smoke             # route health against a running server
+npm run happy-path        # pilot demo pages + verify chain (after seed:demo)
 npm run test:e2e          # end-to-end flow against a running server and database
 ```
+
+Pilot launch (sales-led): see **Pilot launch** in `DEPLOY.md` and `LEGAL_TODO.md`. Keep `NEXT_PUBLIC_SELF_SERVE=0` until Stripe + counsel are ready. Seed a walkthrough org with `npm run seed:demo`.
 
 CI runs lint, typecheck, tests and a production build on every push.
 

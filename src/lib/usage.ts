@@ -18,8 +18,12 @@ export async function gate(org: { id: string; plan?: string | null; subStatus?: 
  return { plan, usage, ...evaluateLimit(kind, usage[kind], PLAN_LIMITS[plan][kind]) };
 }
 
-/** Checks across ALL organizations today (UTC). Protects you from a runaway AI bill. */
+/** Checks across ALL organizations + public /check today (UTC). Protects you from a runaway AI bill. */
 export async function globalChecksToday(now = new Date()) {
  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
- return prisma.certificateCheck.count({ where: { createdAt: { gte: start } } });
+ const [orgChecks, publicChecks] = await Promise.all([
+  prisma.certificateCheck.count({ where: { createdAt: { gte: start } } }),
+  prisma.publicCheckUsage.count({ where: { createdAt: { gte: start } } }),
+ ]);
+ return orgChecks + publicChecks;
 }

@@ -32,6 +32,28 @@ const create = (o: O, partNumber: string, serialNumber: string, description: str
   const airline = await mkOrg("Demo Airline");
   const urls: Record<string, string> = {};
 
+  // AVL plate for the sales demo org (intake / Block 4 story)
+  await prisma.approvedVendor.createMany({
+    data: [
+      {
+        organizationId: mro.org.id,
+        supplierName: "Apex Aero Repair",
+        certificateNumber: "7AXX123R",
+        expiresAt: new Date("2027-12-15"),
+        ratings: "Powerplant",
+        notes: "Demo AVL row — keep for pilot walkthrough",
+      },
+      {
+        organizationId: mro.org.id,
+        supplierName: "Demo Distributor",
+        certificateNumber: "EASA.145.DEMO",
+        expiresAt: new Date("2027-06-01"),
+        ratings: "Components",
+      },
+    ],
+    skipDuplicates: true,
+  });
+
   // 1. Clean, multi-owner history
   const demoExists = await prisma.part.findUnique({ where: { partNumber_serialNumber: { partNumber: "DEMO-881-2001", serialNumber: "DEMO-0001" } } });
   const sn1 = demoExists ? `S-${tag}-1` : "DEMO-0001"; // stable public sample: /verify/DEMO-881-2001/DEMO-0001
@@ -77,7 +99,12 @@ const create = (o: O, partNumber: string, serialNumber: string, description: str
 
   console.log("\nDemo data created. Open these at http://localhost:3000 :\n");
   for (const [k, v] of Object.entries(urls)) console.log(`  ${k}\n    ${v}`);
-  console.log("\nLogin secrets for the dashboard forms are in demo-credentials.json (local only, git-ignored).");
+  console.log("\nPilot walkthrough (Demo MRO):");
+  console.log("  1. Connect → paste apiKey + privateKey from demo-credentials.json (mro)");
+  console.log("  2. Dashboard → Intake (/dashboard/check) with a sample 8130-3");
+  console.log("  3. AVL → confirm Apex Aero Repair / 7AXX123R is listed");
+  console.log("  4. Open the CLEAN verify URL above; then Broken chain sample on home");
+  console.log("\nLogin secrets are in demo-credentials.json (local only, git-ignored).");
 })()
   .catch((e) => { console.error("Seed failed:", e.message); process.exit(1); })
   .finally(() => prisma.$disconnect());
