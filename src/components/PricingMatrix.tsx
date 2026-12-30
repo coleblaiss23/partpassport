@@ -6,6 +6,11 @@ import Link from "next/link";
 import { btnPrimary, btnSecondary, inputCls } from "@/components/ui";
 import type { PlanId } from "@/lib/planLimits";
 import { normalizePlanId } from "@/lib/planLimits";
+import { trackFunnel } from "@/lib/analytics";
+import {
+  funnelSessionKeyClient,
+  markCheckoutStartedClient,
+} from "@/components/PricingFunnelBeacon";
 
 type Tier = {
   id: PlanId;
@@ -24,17 +29,23 @@ export function PricingMatrix({
   mock,
   stripeReady,
   mode = "billing",
+  selfServe = process.env.NEXT_PUBLIC_SELF_SERVE === "1" ||
+    process.env.NEXT_PUBLIC_SELF_SERVE === "true",
 }: {
   currentPlan?: string | null;
   orgId?: string | null;
   mock?: boolean;
   stripeReady?: boolean;
   mode?: "billing" | "public";
+  /** When false (pilot launch), public CTAs go to request-access instead of checkout. */
+  selfServe?: boolean;
 }) {
   const router = useRouter();
-  const current = normalizePlanId(currentPlan);
-  const [selected, setSelected] = useState<PlanId | null>(null);
+  const current = currentPlan ? normalizePlanId(currentPlan) : null;
+  const [selected, setSelected] = useState<PlanId>(current ?? "PROFESSIONAL");
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [companyName, setCompanyName] = useState("");
+  const [discountCode, setDiscountCode] = useState("");
   const [needsName, setNeedsName] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -52,7 +63,7 @@ export function PricingMatrix({
         "Automated AD alerts",
         "Safety flag lookups",
         "Basic fleet tracking",
-        "14-day trial available",
+        "14-day free trial (card required)",
       ],
       cta: current === "STARTER" ? "current" : "checkout",
     },
@@ -104,7 +115,7 @@ export function PricingMatrix({
         setMockBusy(null);
         return;
       }
-      setSelected(null);
+      setCheckoutOpen(false);
       setMockBusy(null);
       router.push(`/billing?updated=${plan}`);
       router.refresh();
@@ -117,9 +128,17 @@ export function PricingMatrix({
   async function startCheckout(plan: PlanId) {
     setBusy(true);
     setErr("");
+    trackFunnel("checkout_started", { plan });
+    markCheckoutStartedClient();
     try {
-      const body: { plan: string; companyName?: string } = { plan };
+      const body: {
+        plan: string;
+        companyName?: string;
+        discountCode?: string;
+        funnelSessionKey?: string;
+      } = { plan, funnelSessionKey: funnelSessionKeyClient() };
       if (companyName.trim()) body.companyName = companyName.trim();
+      if (discountCode.trim()) body.discountCode = discountCode.trim();
 
       const r = await fetch("/api/billing/checkout", {
         method: "POST",
@@ -144,7 +163,7 @@ export function PricingMatrix({
         window.location.href = url;
         return;
       }
-      setSelected(null);
+      setCheckoutOpen(false);
       router.push(url);
       router.refresh();
     } catch {
@@ -153,103 +172,192 @@ export function PricingMatrix({
     }
   }
 
-  const sel = selected ? tiers.find((t) => t.id === selected) : null;
+  const sel = tiers.find((t) => t.id === selected) ?? tiers[1];
+  const publicPilotCta = mode === "public" && !orgId && !selfServe;
+  const purchaseLabel = publicPilotCta
+    ? "Request pilot access"
+    : selfServe && mode === "public" && !orgId
+      ? "Start 14-day free trial"
+      : "Continue to purchase";
+
+  function openPurchase() {
+    setErr("");
+    if (publicPilotCta) {
+      router.push(`/request-access?plan=${sel.id.toLowerCase()}`);
+      return;
+    }
+    setCheckoutOpen(true);
+  }
 
   return (
     <div className="space-y-6">
-      <div className="grid border border-[#3d3d3d] md:grid-cols-3">
+      <div className="grid overflow-hidden rounded-pp border border-pp-border-strong md:grid-cols-3">
         {tiers.map((t) => {
           const isCurrent = current === t.id;
+          const isSelected = selected === t.id;
           return (
             <button
               key={t.id}
               type="button"
+              aria-pressed={isSelected}
               onClick={() => {
                 setErr("");
                 setSelected(t.id);
               }}
-              className={`relative flex flex-col gap-4 border-b border-[#3d3d3d] p-6 text-left transition-colors last:border-b-0 md:border-b-0 md:border-r md:last:border-r-0 ${
-                t.highlight ? "bg-[#141210] before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-[#c4893a]" : "bg-[#0a0a0a]"
-              } ${selected === t.id ? "bg-[#171717]" : "hover:bg-[#141414]"}`}
+              className={`relative flex flex-col gap-4 border-b border-pp-border-strong p-6 text-left transition-colors last:border-b-0 md:border-b-0 md:border-r md:last:border-r-0 ${
+                isSelected
+                  ? "bg-pp-featured text-pp-featured-fg before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-pp-amber"
+                  : "bg-pp-bg text-pp-text hover:bg-pp-surface"
+              }`}
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h3 className="font-display text-3xl font-normal text-[#f4f1ea]">{t.name}</h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#c8c2b8]">{t.note}</p>
+                  <h3
+                    className={`font-sans text-2xl font-semibold tracking-[-0.03em] ${
+                      isSelected ? "text-pp-featured-fg" : "text-pp-text"
+                    }`}
+                  >
+                    {t.name}
+                  </h3>
+                  <p
+                    className={`mt-2 text-xs leading-relaxed ${
+                      isSelected ? "text-pp-featured-muted" : "text-pp-secondary"
+                    }`}
+                  >
+                    {t.note}
+                  </p>
                 </div>
                 {isCurrent && (
-                  <span className="shrink-0 rounded-[4px] border border-[#1F6B47] bg-[#14281F] px-2 py-0.5 text-[10px] font-semibold text-white">
-                    CURRENT
+                  <span
+                    className={`shrink-0 text-xs font-medium ${
+                      isSelected ? "text-pp-amber" : "text-pp-pass"
+                    }`}
+                  >
+                    Current
+                  </span>
+                )}
+                {t.highlight && !isCurrent && (
+                  <span
+                    className={`shrink-0 text-xs font-medium ${
+                      isSelected ? "text-pp-featured-muted" : "text-pp-secondary"
+                    }`}
+                  >
+                    Popular
                   </span>
                 )}
               </div>
-              <p className="font-display text-5xl text-[#f4f1ea]">
+              <p
+                className={`font-sans text-5xl font-semibold tracking-[-0.04em] ${
+                  isSelected ? "text-pp-featured-fg" : "text-pp-text"
+                }`}
+              >
                 {t.price}
-                {t.per ? <span className="font-sans text-sm font-normal text-[#8d877e]">{t.per}</span> : null}
+                {t.per ? (
+                  <span
+                    className={`text-sm font-normal ${
+                      isSelected ? "text-pp-featured-muted" : "text-pp-muted"
+                    }`}
+                  >
+                    {t.per}
+                  </span>
+                ) : null}
               </p>
-              <ul className="flex-1 space-y-1.5 text-sm text-[#c8c2b8]">
+              <ul
+                className={`flex-1 space-y-1.5 text-sm ${
+                  isSelected ? "text-pp-featured-muted" : "text-pp-secondary"
+                }`}
+              >
                 {t.features.map((f) => (
                   <li key={f}>{f}</li>
                 ))}
               </ul>
-              <span className="text-[11px] uppercase tracking-[0.16em] text-[#8d877e]">
-                {isCurrent ? "Selected plan" : "Select to continue →"}
+              <span
+                className={`text-[12px] font-medium ${
+                  isSelected ? "text-pp-amber" : "text-pp-muted"
+                }`}
+              >
+                {isSelected ? (isCurrent ? "Current plan" : "Selected") : "Select →"}
               </span>
             </button>
           );
         })}
       </div>
 
-      {sel && (
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={openPurchase} className={`${btnPrimary} w-full sm:w-auto`}>
+          {purchaseLabel}
+          <span className="font-normal opacity-80">· {sel.name}</span>
+        </button>
+        {mode === "public" && !orgId && (
+          <Link href="/request-access?plan=enterprise" className={`${btnSecondary} w-full sm:w-auto`}>
+            Talk to sales
+          </Link>
+        )}
+      </div>
+      {err && !checkoutOpen && <p className="text-xs text-pp-danger-fg">{err}</p>}
+
+      {checkoutOpen && (
         <div
           className="fixed inset-0 z-[60] flex items-end justify-center bg-black/70 p-4 sm:items-center"
           role="dialog"
           aria-modal="true"
           aria-labelledby="payment-summary-title"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setSelected(null);
+            if (e.target === e.currentTarget) setCheckoutOpen(false);
           }}
         >
-          <div className="w-full max-w-md border border-[#3d3d3d] bg-[#0a0a0a] p-6">
+          <div className="w-full max-w-md rounded-pp border border-pp-border-strong bg-pp-bg p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[10px] uppercase tracking-wider text-[#8d877e]">Payment summary</p>
-                <h2 id="payment-summary-title" className="mt-1 text-xl font-semibold text-white">
+                <p className="text-sm text-pp-muted">Payment summary</p>
+                <h2 id="payment-summary-title" className="mt-1 text-2xl font-semibold tracking-[-0.03em] text-pp-text">
                   {sel.name}
                 </h2>
               </div>
               <button
                 type="button"
-                onClick={() => setSelected(null)}
-                className="text-sm text-[#c8c2b8] hover:text-white"
+                onClick={() => setCheckoutOpen(false)}
+                className="text-sm text-pp-secondary hover:text-pp-text"
               >
                 Close
               </button>
             </div>
 
-            <div className="mt-4 border border-[#2c2c2c] bg-[#111111] p-4">
+            <div className="mt-4 rounded-pp bg-pp-surface p-4">
               <div className="flex items-baseline justify-between">
-                <span className="text-sm text-[#c8c2b8]">Plan</span>
-                <span className="text-sm font-medium text-white">{sel.name}</span>
+                <span className="text-sm text-pp-secondary">Plan</span>
+                <span className="text-sm font-medium text-pp-text">{sel.name}</span>
               </div>
-              <div className="mt-2 flex items-baseline justify-between border-t border-[#2c2c2c] pt-2">
-                <span className="text-sm text-[#c8c2b8]">Amount</span>
-                <span className="text-2xl font-semibold text-white">
+              <div className="mt-3 flex items-baseline justify-between">
+                <span className="text-sm text-pp-secondary">Amount</span>
+                <span className="text-2xl font-semibold tracking-[-0.03em] text-pp-text">
                   {sel.price}
-                  {sel.per ? <span className="text-sm font-normal text-[#c8c2b8]">{sel.per}</span> : null}
+                  {sel.per ? <span className="text-sm font-normal text-pp-secondary">{sel.per}</span> : null}
                 </span>
               </div>
+              {mode === "public" && !orgId && selfServe && (
+                <p className="mt-3 border-t border-pp-border pt-3 text-xs leading-relaxed text-pp-secondary">
+                  14-day free trial. Card required. You won&apos;t be charged until the trial ends.
+                  Cancel anytime in Billing.
+                </p>
+              )}
+              {mode === "public" && !orgId && !selfServe && (
+                <p className="mt-3 border-t border-pp-border pt-3 text-xs leading-relaxed text-pp-secondary">
+                  Pilot onboarding is sales-led. Request access and we will provision your
+                  organization.
+                </p>
+              )}
             </div>
 
             {mock && mode === "billing" && (
-              <div className="mt-4 border border-[#B45309] bg-[#1C1408] p-3 text-xs text-[#FFEDD5]">
+              <div className="mt-4 border border-[#B45309] bg-pp-warn-bg p-3 text-xs text-pp-warn-fg">
                 Local billing mock — selecting a plan updates your org without Stripe. Payment
                 inputs stay separate from plan tiers.
               </div>
             )}
 
             {!mock && !stripeReady && sel.cta === "checkout" && (
-              <p className="mt-4 text-xs text-[#FFE4E6]">
+              <p className="mt-4 text-xs text-pp-danger-fg">
                 Stripe is not configured. Set STRIPE_SECRET_KEY and STRIPE_PRICE_* ids, or enable
                 BILLING_DEV_MOCK=1.
               </p>
@@ -257,7 +365,7 @@ export function PricingMatrix({
 
             {needsName && (
               <div className="mt-4 space-y-1">
-                <label className="text-xs font-medium text-[#c8c2b8]">
+                <label className="text-xs font-medium text-pp-secondary">
                   Company / Repair Station Name
                 </label>
                 <input
@@ -271,11 +379,27 @@ export function PricingMatrix({
               </div>
             )}
 
-            {err && <p className="mt-3 text-xs text-[#FFE4E6]">{err}</p>}
+            {sel.cta === "checkout" && (
+              <div className="mt-4 space-y-1">
+                <label className="text-xs font-medium text-pp-secondary">
+                  Discount code (optional)
+                </label>
+                <input
+                  className={inputCls}
+                  placeholder="e.g. LAUNCH20"
+                  value={discountCode}
+                  onChange={(e) => setDiscountCode(e.target.value)}
+                  disabled={busy}
+                  autoComplete="off"
+                />
+              </div>
+            )}
+
+            {err && <p className="mt-3 text-xs text-pp-danger-fg">{err}</p>}
 
             <div className="mt-5 space-y-2">
               {sel.cta === "current" && (
-                <p className="text-center text-sm text-[#c8c2b8]">This is your current plan.</p>
+                <p className="text-center text-sm text-pp-secondary">This is your current plan.</p>
               )}
               {sel.cta === "checkout" && mock && mode === "billing" && (
                 <button
@@ -287,7 +411,9 @@ export function PricingMatrix({
                   {mockBusy === sel.id ? "Applying…" : `Switch to ${sel.name}`}
                 </button>
               )}
-              {sel.cta === "checkout" && !(mock && mode === "billing") && (
+              {sel.cta === "checkout" &&
+                !(mock && mode === "billing") &&
+                (orgId || selfServe) && (
                 <button
                   type="button"
                   disabled={busy || (!stripeReady && !mock && !orgId)}
@@ -304,12 +430,24 @@ export function PricingMatrix({
                   {busy ? "Working…" : "Continue to payment"}
                 </button>
               )}
-              {!orgId && mode === "public" && (
+              {sel.cta === "checkout" && !orgId && mode === "public" && !selfServe && (
+                <Link
+                  href={`/request-access?plan=${sel.id.toLowerCase()}`}
+                  className={`${btnPrimary} w-full`}
+                >
+                  Request pilot access
+                </Link>
+              )}
+              {!orgId && mode === "public" && selfServe && (
                 <Link href={`/signup?plan=${sel.id.toLowerCase()}`} className={`${btnSecondary} w-full`}>
                   Or start with signup
                 </Link>
               )}
-              <button type="button" onClick={() => setSelected(null)} className={`${btnSecondary} w-full`}>
+              <button
+                type="button"
+                onClick={() => setCheckoutOpen(false)}
+                className={`${btnSecondary} w-full`}
+              >
                 Back to plans
               </button>
             </div>

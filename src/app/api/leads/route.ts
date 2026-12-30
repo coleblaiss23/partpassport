@@ -15,7 +15,7 @@ export async function POST(req: Request) {
  // Optional instant alert to a Slack or Discord incoming webhook
  const hook = process.env.LEAD_WEBHOOK_URL;
  if (hook) {
- const msg = `New PartPassport lead: ${v.data.name} (${v.data.company}) ${v.data.email} | volume: ${v.data.volume ?? "n/a"} | source: ${v.data.source ?? "n/a"}`;
+ const msg = `New SerialAV lead: ${v.data.name} (${v.data.company}) ${v.data.email} | volume: ${v.data.volume ?? "n/a"} | source: ${v.data.source ?? "n/a"}`;
  void fetch(hook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: msg, content: msg }) }).catch(() => {});
  }
  return NextResponse.json({ ok: true });

@@ -11,7 +11,7 @@ interface AvlWarningBadgeProps {
 
 /**
  * Explicit visual pass/fail for Block 4 AVL cross-reference.
- * Green AVL PASS vs red AVL FAIL (amber when list empty / partial match).
+ * Quiet left-rule callout — no nested status chips.
  */
 export function AvlWarningBadge({
   isOnAvl,
@@ -21,55 +21,43 @@ export function AvlWarningBadge({
   className = "",
   size = "md",
 }: AvlWarningBadgeProps) {
-  const sizeCls = size === "sm" ? "text-xs px-2.5 py-1.5" : "text-sm px-3.5 py-2.5";
+  const sizeCls = size === "sm" ? "text-xs py-2 pl-3 pr-3" : "text-sm py-2.5 pl-4 pr-4";
   const tone = severity ?? (isOnAvl ? "clear" : "red");
 
   if (tone === "clear" || isOnAvl) {
     return (
       <div
-        className={
-          "inline-flex w-full items-center gap-3 rounded-[4px] border border-[#1F6B47] bg-[#14281F] " +
-          sizeCls +
-          " " +
-          className
-        }
+        className={`w-full border-l-2 border-l-pp-pass bg-pp-surface ${sizeCls} ${className}`}
         role="status"
         aria-label="AVL Pass"
       >
-        <span className="shrink-0 rounded-[4px] border border-white bg-[#1F6B47] px-2 py-0.5 text-[11px] font-bold tracking-wider text-white">
-          AVL PASS
-        </span>
-        <span className="font-medium text-white">
+        <p className="text-xs font-medium text-pp-pass">AVL pass</p>
+        <p className="mt-0.5 font-medium text-pp-text">
           On Approved Vendor List
           {matchedSupplierName ? ` — ${matchedSupplierName}` : ""}
-        </span>
+        </p>
       </div>
     );
   }
 
   const isAmber = tone === "amber";
-  const shell = isAmber
-    ? "border-[#B45309] bg-[#1C1408] text-[#FFEDD5]"
-    : "border-[#9F1239] bg-[#1A0A10] text-[#FFE4E6]";
-  const chip = isAmber
-    ? "border-[#B45309] bg-[#B45309] text-white"
-    : "border-[#9F1239] bg-[#9F1239] text-white";
+  const rule = isAmber ? "border-l-pp-warn" : "border-l-pp-danger";
+  const label = isAmber ? "text-pp-warn" : "text-pp-danger";
+  const body = isAmber ? "text-pp-warn-fg" : "text-pp-danger-fg";
 
   return (
     <div
-      className={`inline-flex w-full items-start gap-3 rounded-[4px] border ${shell} ${sizeCls} ${className}`}
+      className={`w-full border-l-2 bg-pp-surface ${rule} ${sizeCls} ${body} ${className}`}
       role="alert"
       aria-label={isAmber ? "AVL Warning" : "AVL Fail"}
       title={warning ?? "Vendor not found on current Approved Vendor List"}
     >
-      <span
-        className={`shrink-0 rounded-[4px] border px-2 py-0.5 text-[11px] font-bold tracking-wider ${chip}`}
-      >
-        {isAmber ? "AVL WARN" : "AVL FAIL"}
-      </span>
-      <span className="font-medium leading-snug">
+      <p className={`text-xs font-medium ${label}`}>
+        {isAmber ? "AVL warning" : "AVL fail"}
+      </p>
+      <p className="mt-0.5 font-medium leading-snug">
         {warning ?? "Warning: Vendor not active on current AVL"}
-      </span>
+      </p>
     </div>
   );
 }

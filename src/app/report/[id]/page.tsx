@@ -8,7 +8,7 @@ import { AvlWarningBadge } from "@/components/certificates/AvlWarningBadge";
 import { RtsDraftGenerator } from "@/components/certificates/RtsDraftGenerator";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Audit report | PartPassport", robots: { index: false, follow: false } };
+export const metadata = { title: "Audit report | SerialAV", robots: { index: false, follow: false } };
 
 export default async function ReportPage({ params }: { params: Promise<{ id: string }> }) {
  const org = await getSessionOrg();
@@ -46,16 +46,14 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
  ];
 
  return (
- <main className="min-h-[calc(100vh-57px)] bg-[#0a0a0a] p-6 text-white md:p-12">
+ <main className="min-h-[calc(100vh-57px)] bg-pp-bg p-6 text-pp-text md:p-12">
  <div className="mx-auto max-w-2xl space-y-6">
  <div>
- <span className="pp-track text-xs uppercase tracking-widest text-[#1F6B47]">
- Compliance audit report
- </span>
- <h1 className="pp-track mt-1 text-2xl font-bold text-white">
+ <span className="text-sm text-pp-secondary">Compliance audit report</span>
+ <h1 className="pp-track mt-1 text-2xl font-bold text-pp-text">
  {x.partNumber ?? "Unknown part"} / {x.serial ?? "?"}
  </h1>
- <p className="pp-track mt-1 text-xs text-[#8d877e]">
+ <p className="pp-track mt-1 text-xs text-pp-muted">
  Prepared by {check.organization.name} on {check.createdAt.toISOString().slice(0, 10)}
  </p>
  </div>
@@ -70,8 +68,8 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
  )}
 
  <section
- className={`border p-4 ${
- flags.length ? "border-[#B45309] bg-[#1C1408]" : "border-[#1F6B47] bg-[#14281F]"
+ className={`border-l-2 bg-pp-surface py-3 pl-4 pr-4 ${
+ flags.length ? "border-l-pp-warn" : "border-l-pp-pass"
  }`}
  >
  <h2 className="font-semibold">
@@ -79,7 +77,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
  ? `Review required (${flags.length} finding${flags.length > 1 ? "s" : ""})`
  : "No issues detected in the document"}
  </h2>
- <ul className="ml-5 mt-2 list-disc space-y-1 text-sm text-[#c8c2b8]">
+ <ul className="ml-5 mt-2 list-disc space-y-1 text-sm text-pp-secondary">
  {flags.map((f) => (
  <li key={f}>{f}</li>
  ))}
@@ -87,9 +85,9 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
  </section>
 
  {safety.length > 0 && (
- <section className="border border-[#9F1239] bg-[#1A0A10] p-4">
+ <section className="border border-pp-danger bg-pp-danger-bg p-4">
  <h2 className="font-semibold">Automated FAA UPN / safety cross-reference ({safety.length})</h2>
- <ul className="mt-2 space-y-1 text-sm text-[#c8c2b8]">
+ <ul className="mt-2 space-y-1 text-sm text-pp-secondary">
  {safety.map((f) => (
  <li key={f.id}>
  <span className="pp-track">
@@ -102,16 +100,16 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
  </section>
  )}
 
- <table className="w-full border border-[#2c2c2c] text-sm">
+ <table className="w-full border border-pp-border text-sm">
  <tbody>
  {rows.map(([k, v]) => (
- <tr key={k} className="border-b border-[#2c2c2c]">
- <td className="w-44 p-2 font-mono text-[#c8c2b8]">{k}</td>
+ <tr key={k} className="border-b border-pp-border">
+ <td className="w-44 p-2 font-mono text-pp-secondary">{k}</td>
  <td
  className={`p-2 ${
  String(k).includes("Part") || String(k).includes("Serial") || String(k).includes("Tracking")
- ? "pp-track"
- : ""
+ ?"pp-track"
+ :""
  }`}
  >
  {v == null || v === "" ? "not found" : String(v)}
@@ -127,10 +125,10 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
  faaCertNumber={check.organization.faaCertNumber}
  />
 
- <p className="pp-track break-all text-xs text-[#8d877e]">File SHA-256: {check.sha256}</p>
- <p className="text-xs text-[#8d877e]">
+ <p className="pp-track break-all text-xs text-pp-muted">File SHA-256: {check.sha256}</p>
+ <p className="text-xs text-pp-muted">
  This report is an automated records review. It is not an airworthiness determination.
- Safety-data matches cover only the FAA and other sources imported into PartPassport and are
+ Safety-data matches cover only the FAA and other sources imported into SerialAV and are
  not exhaustive. A qualified, authorized person must decide whether a part may be installed.
  </p>
  </div>

@@ -18,7 +18,7 @@ export default async function SamplePart({
  <PassportView
  r={r}
  banner={
- <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-[#2c2c2c] bg-[#111111] p-3 text-sm text-[#c8c2b8]">
+ <div className="flex flex-wrap items-center justify-between gap-3 border border-pp-border bg-pp-surface p-3 text-sm text-pp-secondary">
  <span>
  Sample passport. Organizations are fictional; signatures are checked when
  this page loads.

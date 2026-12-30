@@ -4,6 +4,7 @@ import { isAdmin } from "@/lib/auth";
 import { createOrgWithKeys } from "@/lib/orgs";
 import { orgFromRequest, readJson } from "@/lib/api";
 import { normalizePlanId } from "@/lib/planLimits";
+import { withApiVersion } from "@/lib/apiVersion";
 
 // Admin-only: onboard an organization. Returns API key + private key ONCE.
 export async function POST(request: Request) {
@@ -25,7 +26,9 @@ export async function POST(request: Request) {
 
 // Authenticated: list active organizations (id + name) for choosing a transfer destination.
 export async function GET(request: Request) {
- if (!(await orgFromRequest(request))) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+ if (!(await orgFromRequest(request))) {
+  return withApiVersion(NextResponse.json({ error: "Unauthorized" }, { status: 401 }));
+ }
  const orgs = await prisma.organization.findMany({ where: { active: true }, select: { id: true, name: true }, orderBy: { name: "asc" } });
- return NextResponse.json({ organizations: orgs });
+ return withApiVersion(NextResponse.json({ organizations: orgs }));
 }

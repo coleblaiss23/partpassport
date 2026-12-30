@@ -8,7 +8,7 @@ import { Badge, Card, bannerFail, bannerPass, bannerWarn } from "@/components/ui
 
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "Shared audit package | PartPassport",
+  title: "Shared audit package | SerialAV",
   robots: { index: false, follow: false },
 };
 
@@ -43,7 +43,7 @@ export default async function ShareViewPage({
   return (
     <main className="mx-auto max-w-3xl space-y-6 px-4 py-10">
       <div className={bannerWarn}>
-        <p className="text-sm font-semibold text-white">Read-only encrypted audit package</p>
+        <p className="text-sm font-semibold text-pp-text">Read-only encrypted audit package</p>
         <p className="mt-1 text-xs">
           Temporary share · expires {share.expiresAt.toISOString().slice(0, 16).replace("T", " ")} UTC
           {share.label ? ` · ${share.label}` : ""}
@@ -51,25 +51,25 @@ export default async function ShareViewPage({
       </div>
 
       <div>
-        <p className="text-[10px] uppercase tracking-wider text-[#8d877e]">Package type</p>
-        <h1 className="mt-1 text-2xl font-semibold text-white">{type.replace(/_/g, " ")}</h1>
+        <p className="text-xs text-pp-muted">Package type</p>
+        <h1 className="mt-1 text-2xl font-semibold text-pp-text">{type.replace(/_/g, " ")}</h1>
       </div>
 
       {type === "CERT_CHECK" && (
         <>
           <Card className="space-y-2">
-            <p className="text-sm text-[#c8c2b8]">
+            <p className="text-sm text-pp-secondary">
               Prepared by{" "}
-              <span className="text-white">{String(payload.organization ?? "")}</span>
+              <span className="text-pp-text">{String(payload.organization ?? "")}</span>
             </p>
-            <p className="pp-track text-sm text-white">{String(payload.fileName ?? "")}</p>
-            <p className="break-all text-xs text-[#8d877e]">
+            <p className="pp-track text-sm text-pp-text">{String(payload.fileName ?? "")}</p>
+            <p className="break-all text-xs text-pp-muted">
               SHA-256: <span className="pp-track">{String(payload.sha256 ?? "")}</span>
             </p>
           </Card>
           {Array.isArray(payload.redFlags) && (payload.redFlags as string[]).length > 0 ? (
             <div className={bannerFail}>
-              <p className="font-medium text-white">
+              <p className="font-medium text-pp-text">
                 Findings ({(payload.redFlags as string[]).length})
               </p>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
@@ -80,19 +80,19 @@ export default async function ShareViewPage({
             </div>
           ) : (
             <div className={bannerPass}>
-              <p className="font-medium text-white">No findings recorded on this package</p>
+              <p className="font-medium text-pp-text">No findings recorded on this package</p>
             </div>
           )}
           {payload.extracted && typeof payload.extracted === "object" && (
-            <table className="w-full border border-[#2c2c2c] text-sm">
+            <table className="w-full border border-pp-border text-sm">
               <tbody>
                 {Object.entries(payload.extracted as Record<string, unknown>)
                   .filter(([k]) => !k.startsWith("_"))
                   .slice(0, 24)
                   .map(([k, v]) => (
-                    <tr key={k} className="border-b border-[#2c2c2c]">
-                      <td className="w-44 p-2.5 text-[#c8c2b8]">{k}</td>
-                      <td className="p-2.5 text-white">
+                    <tr key={k} className="border-b border-pp-border">
+                      <td className="w-44 p-2.5 text-pp-secondary">{k}</td>
+                      <td className="p-2.5 text-pp-text">
                         {v == null || v === "" ? "—" : String(v)}
                       </td>
                     </tr>
@@ -106,11 +106,11 @@ export default async function ShareViewPage({
       {type === "PART_PASSPORT" && (
         <>
           <Card>
-            <h2 className="pp-track text-xl font-semibold text-white">
+            <h2 className="pp-track text-xl font-semibold text-pp-text">
               {String(payload.partNumber)} / {String(payload.serialNumber)}
             </h2>
             {payload.description ? (
-              <p className="mt-1 text-sm text-[#c8c2b8]">{String(payload.description)}</p>
+              <p className="mt-1 text-sm text-pp-secondary">{String(payload.description)}</p>
             ) : null}
             <div className="mt-3 flex flex-wrap gap-2">
               <Badge
@@ -127,7 +127,7 @@ export default async function ShareViewPage({
               {payload.isLifeLimited ? <Badge tone="blue">Life-limited</Badge> : null}
             </div>
             {payload.birthCertificateHash ? (
-              <p className="mt-3 break-all text-xs text-[#8d877e]">
+              <p className="mt-3 break-all text-xs text-pp-muted">
                 Birth certificate hash:{" "}
                 <span className="pp-track">{String(payload.birthCertificateHash)}</span>
               </p>
@@ -135,8 +135,8 @@ export default async function ShareViewPage({
           </Card>
           {payload.chain && typeof payload.chain === "object" && (
             <Card>
-              <h3 className="text-sm font-medium text-white">Chain summary</h3>
-              <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-all text-xs text-[#c8c2b8]">
+              <h3 className="text-sm font-medium text-pp-text">Chain summary</h3>
+              <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-all text-xs text-pp-secondary">
                 {JSON.stringify(payload.chain, null, 2)}
               </pre>
             </Card>
@@ -144,7 +144,7 @@ export default async function ShareViewPage({
         </>
       )}
 
-      <p className="text-xs text-[#8d877e]">{disclaimer}</p>
+      <p className="text-xs text-pp-muted">{disclaimer}</p>
     </main>
   );
 }

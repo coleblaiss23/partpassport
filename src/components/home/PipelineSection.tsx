@@ -5,24 +5,24 @@ import LandingCertPreview from "@/components/LandingCertPreview";
 
 const CHAPTERS = [
   {
-    title: "Deterministic OCR",
+    title: "Read the form on arrival",
     detail:
-      "Blocks 3–23 extracted and validated — missing fields, blank signatures, impossible dates. The intake plate is what receiving sees when a form clears.",
+      "Part number, serial, status, issuer, and signatures pulled from the 8130-3 so receiving can clear the PDF without another scarce inspector hour.",
   },
   {
-    title: "AVL enforcement",
+    title: "Check the vendor list",
     detail:
-      "Block 4 issuer checked against your Approved Vendor List. A name that is not on the list does not get a soft warning. It fails.",
+      "The issuer is matched to your Approved Vendor List. A name that is not on the list does not get a soft warning — it fails before put-away.",
   },
   {
-    title: "FAA UPN cross-reference",
+    title: "Watch for unapproved parts",
     detail:
-      "Part number matched against imported unapproved-parts notices and related flags before the serial is put away.",
+      "The part number is checked against FAA Unapproved Parts Notices so a public hit shows up before the serial moves further into the hangar.",
   },
   {
-    title: "Chain of custody",
+    title: "Keep the custody trail",
     detail:
-      "Inspections, repairs, and transfers are signed by the recording organization and linked in sequence. Tamper one event and verification fails at that point.",
+      "Inspections, repairs, and transfers are signed by your organization and linked per serial. Change one event and verification fails at that point.",
   },
 ];
 
@@ -48,7 +48,7 @@ export default function PipelineSection() {
   }, []);
 
   return (
-    <section className="border-t border-[#2c2c2c]">
+    <section className="border-t border-pp-border">
       <div className="grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
         <div className="order-2 lg:order-1">
           {CHAPTERS.map((chapter, i) => {
@@ -60,41 +60,38 @@ export default function PipelineSection() {
                 ref={(node) => {
                   refs.current[i] = node;
                 }}
-                className="flex min-h-[78vh] flex-col justify-center border-b border-[#2c2c2c] px-6 py-16 md:px-12 lg:px-16"
+                className="flex min-h-[78vh] flex-col justify-center border-b border-pp-border px-6 py-16 md:px-12 lg:px-16"
               >
                 <p
-                  className={`pp-track text-[11px] uppercase tracking-[0.32em] transition-colors ${
-                    on ? "text-[#c4893a]" : "text-[#8d877e]"
+                  className={`text-sm font-semibold transition-colors ${
+                    on ? "text-pp-amber" : "text-pp-muted"
                   }`}
                 >
-                  0{i + 1} / 04
+                  Step {i + 1} of 4
                 </p>
                 <h2
-                  className={`mt-5 max-w-xl text-4xl leading-[0.95] transition-colors sm:text-5xl md:text-6xl ${
-                    on ? "text-[#f4f1ea]" : "text-[#3d3d3d]"
+                  className={`mt-5 max-w-xl text-4xl font-semibold leading-[0.95] tracking-[-0.04em] transition-colors sm:text-5xl md:text-6xl ${
+                    on ? "text-pp-text" : "text-pp-border-strong"
                   }`}
                 >
                   {chapter.title}
                 </h2>
-                <p className="mt-6 max-w-md text-base leading-relaxed text-[#c8c2b8]">{chapter.detail}</p>
+                <p className="mt-6 max-w-md text-base leading-relaxed text-pp-secondary">{chapter.detail}</p>
               </article>
             );
           })}
         </div>
 
-        <div className="order-1 border-[#2c2c2c] lg:order-2 lg:border-l">
+        <div className="order-1 border-pp-border lg:order-2 lg:border-l">
           <div className="px-6 py-10 lg:sticky lg:top-20 lg:px-10 lg:py-16">
             <div className="mb-4 flex items-baseline justify-between gap-4">
-              <p className="pp-track text-[11px] uppercase tracking-[0.28em] text-[#8d877e]">
-                Intake plate
-              </p>
-              <p className="pp-track text-[11px] text-[#c4893a]">0{active + 1}</p>
+              <p className="text-sm font-medium text-pp-secondary">Sample cleared certificate</p>
+              <p className="text-sm font-semibold text-pp-amber">Step {active + 1}</p>
             </div>
-            <div className="border border-[#3d3d3d] bg-[#0a0a0a]">
-              <LandingCertPreview />
-            </div>
-            <p className="mt-4 text-xs leading-relaxed text-[#8d877e]">
-              FAA Form 8130-3 · blocks held as a data plate, not a dashboard card.
+            <LandingCertPreview />
+            <p className="mt-4 text-sm leading-relaxed text-pp-muted">
+              Same fields a receiving inspector reads on an 8130-3 — held as a plate, not a
+              dashboard widget.
             </p>
           </div>
         </div>

@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { interpretStripeEvent, verifyStripeSignature, type StripeEventLike } from "@/lib/stripe";
+import { captureServerError } from "@/lib/sentryReport";
+import { serverLog } from "@/lib/serverLog";
 
 // In Stripe: Developers > Webhooks > add endpoint <your-domain>/api/webhooks/stripe
 // Events: checkout.session.completed, customer.subscription.created/updated/deleted, invoice.paid, invoice.payment_failed
@@ -14,6 +16,7 @@ export async function POST(req: Request) {
  let evt: StripeEventLike;
  try { evt = JSON.parse(raw); } catch { return NextResponse.json({ error: "Bad JSON" }, { status: 400 }); }
 
+ try {
  try { await prisma.stripeEvent.create({ data: { id: evt.id, type: evt.type } }); }
  catch (e) { if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return NextResponse.json({ ok: true, duplicate: true }); throw e; }
 
@@ -30,4 +33,16 @@ export async function POST(req: Request) {
  await prisma.organization.update({ where: { id: org.id }, data });
  await prisma.auditLog.create({ data: { organizationId: org.id, action: "BILLING_UPDATED", meta: JSON.stringify({ stripeEvent: evt.id, type: evt.type, patch }) } });
  return NextResponse.json({ ok: true });
+ } catch (e) {
+ serverLog("webhook_failure", {
+ type: evt.type,
+ eventId: evt.id,
+ message: e instanceof Error ? e.message.slice(0, 200) : "unknown",
+ });
+ void captureServerError(e, {
+ tags: { area: "stripe_webhook", stripeEventType: evt.type },
+ request: req,
+ });
+ return NextResponse.json({ error: "Webhook processing failed" }, { status: 500 });
+ }
 }

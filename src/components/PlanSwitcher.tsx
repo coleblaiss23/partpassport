@@ -57,14 +57,14 @@ export function PlanSwitcher({ currentPlan }: { currentPlan?: string | null }) {
       {OPTIONS.map((o) => (
         <div
           key={o.plan}
-          className="flex flex-wrap items-center justify-between gap-3 border border-[#2c2c2c] bg-[#111111] p-3"
+          className="flex flex-wrap items-center justify-between gap-3 border border-pp-border bg-pp-surface p-3"
         >
           <div>
-            <p className="text-sm font-medium text-white">{o.label}</p>
-            <p className="text-xs text-[#8d877e]">{o.blurb}</p>
+            <p className="text-sm font-medium text-pp-text">{o.label}</p>
+            <p className="text-xs text-pp-muted">{o.blurb}</p>
           </div>
           {currentPlan === o.plan ? (
-            <span className="text-xs text-[#1F6B47]">Current</span>
+            <span className="text-xs text-pp-pass">Current</span>
           ) : (
             <button
               type="button"
@@ -77,7 +77,7 @@ export function PlanSwitcher({ currentPlan }: { currentPlan?: string | null }) {
           )}
         </div>
       ))}
-      {err && <p className="text-xs text-[#FFE4E6]">{err}</p>}
+      {err && <p className="text-xs text-pp-danger-fg">{err}</p>}
       <a href="/checkout?plan=PROFESSIONAL" className={btnPrimary}>
         Open checkout
       </a>

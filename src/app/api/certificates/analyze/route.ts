@@ -5,11 +5,18 @@ import { AiNotConfigured, extractCert, localFlags } from "@/lib/extract";
 import { checkAgainstAvl, type AvlCheckResult } from "@/lib/avl";
 import { rateLimit } from "@/lib/rateLimit";
 import { gate, globalChecksToday } from "@/lib/usage";
+import { bumpOrgActivity, bumpOrgAiUsage } from "@/lib/orgActivity";
 import { orgFromRequest, unauthorized } from "@/lib/api";
+import { captureServerError } from "@/lib/sentryReport";
+import { serverLog } from "@/lib/serverLog";
+import { withApiVersion } from "@/lib/apiVersion";
+
+export const runtime = "nodejs";
+export const maxDuration = 60;
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const err = (status: number, error: string, extra: object = {}) =>
- NextResponse.json({ error, ...extra }, { status });
+ withApiVersion(NextResponse.json({ error, ...extra }, { status }));
 
 function issuingFromExtracted(data: Record<string, unknown>): string {
  for (const k of ["organization", "issuingOrganization", "approvalHolder"]) {
@@ -38,11 +45,18 @@ export async function POST(request: Request) {
  return err(402, g.message!, { usage: g.usage, upgradeUrl: "/pricing" });
 
  const cap = Number(process.env.AI_DAILY_CAP) || 500;
- if ((await globalChecksToday()) >= cap)
+ if ((await globalChecksToday()) >= cap) {
+ serverLog("ai_cap_hit", { organizationId: org.id, cap });
+ void captureServerError(new Error("AI_DAILY_CAP reached"), {
+ organizationId: org.id,
+ tags: { area: "ai_cap" },
+ request,
+ });
  return err(
  503,
  "Daily analysis capacity reached. Please try again tomorrow or contact us."
  );
+ }
 
  try {
  const file = (await request.formData()).get("file");
@@ -56,7 +70,7 @@ export async function POST(request: Request) {
 
  const buffer = Buffer.from(await file.arrayBuffer());
  const sha256 = createHash("sha256").update(buffer).digest("hex");
- const { data, mode } = await extractCert(buffer.toString("base64"));
+ const { data, mode, tokens } = await extractCert(buffer.toString("base64"));
  const redFlags = [...new Set([...localFlags(data), ...(data.redFlags ?? [])])];
 
  let avl: AvlCheckResult | null = null;
@@ -93,12 +107,14 @@ export async function POST(request: Request) {
  redFlags: JSON.stringify(redFlags),
  },
  });
+ void bumpOrgActivity(org.id, { checksRun: 1 }).catch(() => {});
+ void bumpOrgAiUsage(org.id, { mode, tokens }).catch(() => {});
  const after = g.used + 1;
  const warning =
  after >= Math.floor(g.limit * 0.8)
  ? `You have used ${after} of ${g.limit} certificate checks this month.`
  : undefined;
- return NextResponse.json({
+ return withApiVersion(NextResponse.json({
  id: check.id,
  mode,
  certificateHash: sha256,
@@ -107,9 +123,18 @@ export async function POST(request: Request) {
  avl,
  usage: { used: after, limit: g.limit },
  warning,
- });
+ }));
  } catch (e) {
- console.error("[analyze] failed:", e);
+ serverLog("analysis_failure", {
+ organizationId: org.id,
+ name: e instanceof Error ? e.name : "Error",
+ message: e instanceof Error ? e.message.slice(0, 200) : "unknown",
+ });
+ void captureServerError(e, {
+ organizationId: org.id,
+ tags: { area: "analyze" },
+ request,
+ });
  if (e instanceof AiNotConfigured) return err(503, e.message);
  const status = (e as { status?: number }).status;
  if (status === 401)

@@ -1,33 +1,65 @@
 import Link from "next/link";
-import { Card } from "@/components/ui";
+import { PageShell } from "@/components/PageShell";
+import { bannerWarn, Card } from "@/components/ui";
 
-export const metadata = { title: "Legal | PartPassport" };
+export const metadata = { title: "Legal | SerialAV" };
+
+const DOCS = [
+  {
+    href: "/terms",
+    k: "01",
+    t: "Terms of Service",
+    d: "Acceptable use, billing, public registry, liability, and airworthiness limits.",
+  },
+  {
+    href: "/privacy",
+    k: "02",
+    t: "Privacy Policy",
+    d: "What we collect, AI processing, uploads, retention, and your choices.",
+  },
+];
 
 export default function LegalHub() {
- return (
- <main className="mx-auto max-w-2xl space-y-5 px-4 py-10">
- <h1 className="text-2xl font-semibold tracking-tight text-white">Legal</h1>
- <p className="text-sm text-[#c8c2b8]">
- PartPassport provides record integrity checks and signed event histories. It
- does not certify airworthiness, replace required inspections, or act as an
- FAA or EASA approval.
- </p>
- <div className="grid gap-3 sm:grid-cols-2">
- <Link href="/terms">
- <Card className="hover:border-[#3d3d3d]">
- <h2 className="text-sm font-medium text-white">Terms of Service</h2>
- <p className="mt-1 text-sm text-[#c8c2b8]">Rules for using the service.</p>
- </Card>
- </Link>
- <Link href="/privacy">
- <Card className="hover:border-[#3d3d3d]">
- <h2 className="text-sm font-medium text-white">Privacy Policy</h2>
- <p className="mt-1 text-sm text-[#c8c2b8]">
- What we collect and how documents are processed.
- </p>
- </Card>
- </Link>
- </div>
- </main>
- );
+  return (
+    <PageShell
+      eyebrow="Legal"
+      title="Policies"
+      subtitle="Record integrity for release certificates and custody ledgers. Not an airworthiness determination."
+      width="narrow"
+    >
+      <div className={bannerWarn}>
+        <p className="text-xs font-medium text-pp-warn">Draft</p>
+        <p className="mt-2 text-sm leading-relaxed">
+          Terms and privacy are drafts pending counsel review. Have an attorney sign off before you
+          charge customers. Company identity must match{" "}
+          <span className="pp-track text-pp-text">NEXT_PUBLIC_COMPANY_NAME</span> and{" "}
+          <span className="pp-track text-pp-text">NEXT_PUBLIC_CONTACT_EMAIL</span>.
+        </p>
+      </div>
+
+      <div className="grid border border-pp-border sm:grid-cols-2">
+        {DOCS.map((doc, i) => (
+          <Link
+            key={doc.href}
+            href={doc.href}
+            className={`block p-6 transition-colors hover:bg-pp-surface ${
+              i > 0 ? "border-t border-pp-border sm:border-l sm:border-t-0" : ""
+            }`}
+          >
+            <p className="text-xs text-pp-muted">{doc.k}</p>
+            <h2 className="mt-3 text-2xl text-pp-text">{doc.t}</h2>
+            <p className="mt-3 text-sm leading-relaxed text-pp-secondary">{doc.d}</p>
+          </Link>
+        ))}
+      </div>
+
+      <Card>
+        <p className="text-xs text-pp-muted">Scope</p>
+        <p className="mt-3 text-sm leading-relaxed text-pp-secondary">
+          SerialAV checks record consistency and hosts signed event histories. It does not
+          certify airworthiness, replace required inspections, or act as an FAA or EASA approval.
+        </p>
+      </Card>
+    </PageShell>
+  );
 }

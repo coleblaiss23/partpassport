@@ -5,7 +5,7 @@ import { safeAuditShareBundle } from "@/lib/mroQueries";
 import { Card } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Audit share | PartPassport" };
+export const metadata = { title: "Audit share | SerialAV" };
 
 export default async function AuditSharePage() {
   const org = await getSessionOrg();
@@ -17,7 +17,7 @@ export default async function AuditSharePage() {
     <>
       {error && (
         <div className="mx-auto max-w-3xl px-4 pt-6">
-          <Card className="border-[#B45309] bg-[#1C1408] text-sm text-[#FFEDD5]">{error}</Card>
+          <Card className="border-[#B45309] bg-pp-warn-bg text-sm text-pp-warn-fg">{error}</Card>
         </div>
       )}
       <AuditShareManager

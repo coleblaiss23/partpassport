@@ -47,7 +47,7 @@ export function CustodyBoard({ initial }: { initial: CustodyPart[] }) {
         title="Inventory custody"
         subtitle="Assign incoming parts to Quarantine or Serviceable shelf after inspection."
       />
-      {err && <p className="text-sm text-[#FFE4E6]">{err}</p>}
+      {err && <p className="text-sm text-pp-danger-fg">{err}</p>}
 
       <div className="grid gap-4 lg:grid-cols-3">
         {SHELVES.map((shelf) => {
@@ -55,23 +55,23 @@ export function CustodyBoard({ initial }: { initial: CustodyPart[] }) {
           return (
             <Card key={shelf.id} className="space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="font-medium text-white">{shelf.label}</h2>
+                <h2 className="font-medium text-pp-text">{shelf.label}</h2>
                 <Badge tone={shelf.tone}>{list.length}</Badge>
               </div>
               {list.length === 0 ? (
-                <p className="text-sm text-[#8d877e]">Empty</p>
+                <p className="text-sm text-pp-muted">Empty</p>
               ) : (
                 <ul className="space-y-2">
                   {list.map((p) => (
-                    <li key={p.id} className="border border-[#2c2c2c] bg-[#0a0a0a] p-3">
+                    <li key={p.id} className="border border-pp-border bg-pp-bg p-3">
                       <Link
                         href={`/verify/${encodeURIComponent(p.partNumber)}/${encodeURIComponent(p.serialNumber)}`}
-                        className="pp-track text-sm text-white hover:underline"
+                        className="pp-track text-sm text-pp-text hover:underline"
                       >
                         {p.partNumber} / {p.serialNumber}
                       </Link>
                       {p.description && (
-                        <p className="mt-0.5 text-xs text-[#8d877e]">{p.description}</p>
+                        <p className="mt-0.5 text-xs text-pp-muted">{p.description}</p>
                       )}
                       <div className="mt-2 flex flex-wrap gap-1">
                         {SHELVES.filter((s) => s.id !== p.custodyStatus).map((s) => (
@@ -80,7 +80,7 @@ export function CustodyBoard({ initial }: { initial: CustodyPart[] }) {
                             type="button"
                             disabled={pending}
                             onClick={() => setStatus(p.id, s.id)}
-                            className="rounded-[4px] border border-[#3d3d3d] px-2 py-0.5 text-[10px] text-[#c8c2b8] hover:border-[#c8c2b8] hover:text-white"
+                            className="border border-pp-border-strong px-2 py-0.5 text-[10px] text-pp-secondary hover:border-pp-secondary hover:text-pp-text"
                           >
                             → {s.label}
                           </button>
@@ -156,9 +156,9 @@ export function ComplianceManager({
       />
 
       {vendorExpiring.length > 0 && (
-        <Card className="border-[#B45309] bg-[#1C1408]">
-          <h2 className="text-sm font-semibold text-white">AVL vendor certs expiring (30 days)</h2>
-          <ul className="mt-2 space-y-1 text-sm text-[#FFEDD5]">
+        <Card className="border-[#B45309] bg-pp-warn-bg">
+          <h2 className="text-sm font-semibold text-pp-text">AVL vendor certs expiring (30 days)</h2>
+          <ul className="mt-2 space-y-1 text-sm text-pp-warn-fg">
             {vendorExpiring.map((v) => (
               <li key={`${v.supplierName}-${v.certificateNumber}`}>
                 {v.supplierName} · <span className="pp-track">{v.certificateNumber}</span> ·{" "}
@@ -166,16 +166,16 @@ export function ComplianceManager({
               </li>
             ))}
           </ul>
-          <Link href="/dashboard/settings/avl" className="mt-2 inline-block text-xs text-white hover:underline">
+          <Link href="/dashboard/settings/avl" className="mt-2 inline-block text-xs text-pp-text hover:underline">
             Manage AVL →
           </Link>
         </Card>
       )}
 
       <Card className="space-y-4">
-        <h2 className="font-medium text-white">Add expiration tracker</h2>
+        <h2 className="font-medium text-pp-text">Add expiration tracker</h2>
         <form onSubmit={add} className="grid gap-3 sm:grid-cols-2">
-          <label className="text-xs text-[#c8c2b8]">
+          <label className="text-xs text-pp-secondary">
             Category
             <select
               className={`${inputCls} mt-1`}
@@ -187,7 +187,7 @@ export function ComplianceManager({
               <option value="INSPECTION_AUTH">Inspection authorization</option>
             </select>
           </label>
-          <label className="text-xs text-[#c8c2b8]">
+          <label className="text-xs text-pp-secondary">
             Name
             <input
               required
@@ -197,7 +197,7 @@ export function ComplianceManager({
               placeholder="Torque wrench TW-12"
             />
           </label>
-          <label className="text-xs text-[#c8c2b8]">
+          <label className="text-xs text-pp-secondary">
             Reference
             <input
               className={`${inputCls} mt-1`}
@@ -206,7 +206,7 @@ export function ComplianceManager({
               placeholder="Asset # / cert #"
             />
           </label>
-          <label className="text-xs text-[#c8c2b8]">
+          <label className="text-xs text-pp-secondary">
             Expires
             <input
               required
@@ -220,29 +220,29 @@ export function ComplianceManager({
             <button type="submit" disabled={pending} className={btnPrimary}>
               {pending ? "Saving…" : "Add alert"}
             </button>
-            {err && <p className="text-sm text-[#FFE4E6]">{err}</p>}
+            {err && <p className="text-sm text-pp-danger-fg">{err}</p>}
           </div>
         </form>
       </Card>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-medium text-white">Upcoming expirations</h2>
+        <h2 className="text-lg font-medium text-pp-text">Upcoming expirations</h2>
         {items.length === 0 ? (
           <Card>
-            <p className="text-sm text-[#c8c2b8]">No trackers yet.</p>
+            <p className="text-sm text-pp-secondary">No trackers yet.</p>
           </Card>
         ) : (
-          <div className="overflow-hidden rounded-[4px] border border-[#2c2c2c]">
-            <table className="w-full text-sm">
-              <thead className="bg-[#111111] text-left text-xs uppercase tracking-wider text-[#8d877e]">
+          <div className="pp-table-shell overflow-x-auto">
+            <table className="pp-table">
+              <thead>
                 <tr>
-                  <th className="px-4 py-3">Item</th>
-                  <th className="px-4 py-3">Category</th>
-                  <th className="px-4 py-3">Expires</th>
-                  <th className="px-4 py-3">State</th>
+                  <th>Item</th>
+                  <th>Category</th>
+                  <th>Expires</th>
+                  <th>State</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#2c2c2c]">
+              <tbody>
                 {items.map((it) => {
                   const t = new Date(it.expiresAt).getTime();
                   const state =
@@ -250,18 +250,16 @@ export function ComplianceManager({
                   const tone =
                     state === "Expired" ? "red" : state === "Due soon" ? "amber" : "green";
                   return (
-                    <tr key={it.id} className="bg-[#0a0a0a]">
-                      <td className="px-4 py-3 text-white">
-                        {it.name}
+                    <tr key={it.id}>
+                      <td>
+                        <span className="font-medium text-pp-text">{it.name}</span>
                         {it.reference ? (
-                          <span className="pp-track ml-2 text-xs text-[#8d877e]">{it.reference}</span>
+                          <span className="pp-track ml-2 text-xs text-pp-muted">{it.reference}</span>
                         ) : null}
                       </td>
-                      <td className="px-4 py-3 text-[#c8c2b8]">{it.category.replace(/_/g, " ")}</td>
-                      <td className="pp-track px-4 py-3 text-[#c8c2b8]">
-                        {it.expiresAt.slice(0, 10)}
-                      </td>
-                      <td className="px-4 py-3">
+                      <td className="text-pp-secondary">{it.category.replace(/_/g, " ")}</td>
+                      <td className="pp-num">{it.expiresAt.slice(0, 10)}</td>
+                      <td>
                         <Badge tone={tone}>{state}</Badge>
                       </td>
                     </tr>

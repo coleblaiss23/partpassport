@@ -1,4 +1,4 @@
-/** PartPassport brand mark — passport plate + propeller hub. */
+/** SerialAV mark — top-down aircraft silhouette with serial-hash accent. */
 
 export function LogoMark({ size = 28 }: { size?: number }) {
   return (
@@ -10,30 +10,44 @@ export function LogoMark({ size = 28 }: { size?: number }) {
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <rect x="3" y="5" width="18" height="22" stroke="#f4f1ea" strokeWidth="1.25" fill="#111111" />
-      <path d="M7 5v22" stroke="#8d877e" strokeWidth="1" />
-      <path d="M21 8h5.5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H21" stroke="#c8c2b8" strokeWidth="1.15" />
-      <rect x="10" y="9" width="7" height="5" stroke="#c4893a" strokeWidth="1.15" />
-      <path d="M10 17.5h8M10 20.5h6" stroke="#c8c2b8" strokeWidth="1" strokeLinecap="square" />
-      <g transform="translate(22.5 22.5)">
-        <circle cx="0" cy="0" r="1.35" fill="#f4f1ea" />
-        <path
-          d="M0-1.2 C1.1-4.8 2.6-5.4 3.2-4.2 C3.8-3 2.2-1.4 0-1.2Z"
-          fill="#f4f1ea"
-          transform="rotate(0)"
-        />
-        <path
-          d="M0-1.2 C1.1-4.8 2.6-5.4 3.2-4.2 C3.8-3 2.2-1.4 0-1.2Z"
-          fill="#f4f1ea"
-          transform="rotate(120)"
-        />
-        <path
-          d="M0-1.2 C1.1-4.8 2.6-5.4 3.2-4.2 C3.8-3 2.2-1.4 0-1.2Z"
-          fill="#f4f1ea"
-          transform="rotate(240)"
-        />
-        <circle cx="0" cy="0" r="0.55" fill="#0a0a0a" />
-      </g>
+      <rect width="32" height="32" fill="var(--pp-contrast)" />
+      <path
+        fill="var(--pp-amber)"
+        d="
+          M16 4.2
+          C16.85 4.2 17.4 4.65 17.55 5.35
+          L18.35 10.4
+          L26.8 14.1
+          C27.4 14.35 27.65 14.85 27.5 15.35
+          C27.35 15.8 26.9 16.05 26.4 16.05
+          L18.5 15.6
+          L17.7 23.4
+          L20.9 25
+          C21.35 25.2 21.55 25.65 21.45 26.1
+          C21.3 26.55 20.85 26.8 20.4 26.8
+          L16.35 26.35
+          L11.6 26.8
+          C11.15 26.8 10.7 26.55 10.55 26.1
+          C10.45 25.65 10.65 25.2 11.1 25
+          L14.3 23.4
+          L13.5 15.6
+          L5.6 16.05
+          C5.1 16.05 4.65 15.8 4.5 15.35
+          C4.35 14.85 4.6 14.35 5.2 14.1
+          L13.65 10.4
+          L14.45 5.35
+          C14.6 4.65 15.15 4.2 16 4.2
+          Z
+        "
+      />
+      {/* Serial ticks — reads as “tracked serial” without clutter */}
+      <path
+        stroke="var(--pp-contrast-fg)"
+        strokeWidth="1.2"
+        strokeLinecap="square"
+        d="M7 28.5h4M13 28.5h2M17 28.5h8"
+        opacity="0.85"
+      />
     </svg>
   );
 }
@@ -46,11 +60,11 @@ export default function Logo({
   size?: number;
 }) {
   return (
-    <span className="inline-flex items-center gap-2.5 text-[#f4f1ea]">
+    <span className="inline-flex items-center gap-2.5 text-pp-text">
       <LogoMark size={size} />
       {showWordmark ? (
-        <span className="font-display text-[1.35rem] leading-none tracking-tight">
-          Part<span className="italic text-[#c8c2b8]">Passport</span>
+        <span className="font-sans text-[1.25rem] font-semibold leading-none tracking-[-0.035em]">
+          Serial<span className="text-pp-amber">AV</span>
         </span>
       ) : null}
     </span>

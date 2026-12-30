@@ -164,7 +164,16 @@ export function normalizeExtracted(raw: Record<string, unknown>): Extracted {
  };
 }
 
-async function callAnthropic(pdfBase64: string): Promise<Extracted> {
+export type ExtractCertResult = {
+ data: Extracted;
+ mode: AiMode;
+ /** Token counts from the provider when available (never document content). */
+ tokens?: { inputTokens: number; outputTokens: number };
+};
+
+async function callAnthropic(
+ pdfBase64: string
+): Promise<{ data: Extracted; tokens: { inputTokens: number; outputTokens: number } }> {
  const client = new Anthropic({ timeout: 90_000, maxRetries: 1 });
  const model = anthropicModel();
  // Sonnet 5.5 thinks by default and rejects thinking.type "disabled".
@@ -193,14 +202,21 @@ async function callAnthropic(pdfBase64: string): Promise<Extracted> {
  const start = text.indexOf("{");
  const end = text.lastIndexOf("}");
  const raw = JSON.parse(start >= 0 && end > start ? text.slice(start, end + 1) : "{}") as Record<string, unknown>;
- return normalizeExtracted(raw);
+ return {
+ data: normalizeExtracted(raw),
+ tokens: {
+ inputTokens: r.usage?.input_tokens ?? 0,
+ outputTokens: r.usage?.output_tokens ?? 0,
+ },
+ };
 }
 
-export async function extractCert(pdfBase64: string): Promise<{ data: Extracted; mode: AiMode }> {
+export async function extractCert(pdfBase64: string): Promise<ExtractCertResult> {
  const mode = aiMode();
  if (mode === "anthropic") {
  if (!pdfBase64) throw new Error("PDF content is required for analysis");
- return { data: await callAnthropic(pdfBase64), mode };
+ const { data, tokens } = await callAnthropic(pdfBase64);
+ return { data, mode, tokens };
  }
  if (mode === "local") {
  if (!pdfBase64) throw new Error("PDF content is required for analysis");

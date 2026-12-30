@@ -41,7 +41,7 @@ const fields8130: [string, string][] = [
 
 function Pin({ n }: { n: number }) {
   return (
-    <span className="absolute -right-1.5 -top-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-[4px] bg-[#9F1239] text-[11px] font-bold text-white">
+    <span className="absolute -right-1.5 -top-1.5 z-10 flex h-5 w-5 items-center justify-center bg-pp-danger text-[11px] font-bold text-white">
       {n}
     </span>
   );
@@ -64,14 +64,16 @@ function Cell({
 }) {
   return (
     <div
-      className={`relative border border-[#8d877e] px-1.5 pb-1 pt-0.5 ${
-        flag ? "bg-rose-50 outline outline-2 outline-offset-[-1px] outline-rose-600" : "bg-white"
-      } ${span ?? ""} ${className}`}
+      className={`relative border border-pp-muted px-1.5 pb-1 pt-0.5 ${
+        flag
+          ? "bg-[#ffe4e6] outline outline-2 outline-offset-[-1px] outline-[#9f1239]"
+          : "bg-white"
+ } ${span ??""} ${className}`}
     >
-      <p className="text-[8px] font-semibold uppercase leading-tight tracking-wide text-[#8d877e]">
+      <p className="text-[8px] font-semibold uppercase leading-tight tracking-wide text-pp-muted">
         {no}. {label}
       </p>
-      <p className="min-h-[1.1rem] font-mono text-[11px] leading-snug text-[#0a0a0a]">{children}</p>
+      <p className="min-h-[1.1rem] font-mono text-[11px] leading-snug text-pp-ink">{children}</p>
       {flag ? <Pin n={flag} /> : null}
     </div>
   );
@@ -80,11 +82,11 @@ function Cell({
 /** Standard FAA Form 8130-3 block grid (approximate printable layout). */
 function Form8130Preview() {
   return (
-    <div className="overflow-hidden rounded-[4px] border border-[#3d3d3d] bg-[#E8EAED] p-3">
-      <p className="mb-2 text-center text-[10px] font-medium uppercase tracking-wide text-[#8d877e]">
+    <div className="overflow-hidden border border-pp-border-strong bg-[#E8EAED] p-3">
+      <p className="mb-2 text-center text-[10px] font-medium uppercase tracking-wide text-pp-muted">
         FAA Form 8130-3 · Authorized Release Certificate (block coordinates)
       </p>
-      <div className="border border-[#8d877e] bg-white text-left">
+      <div className="border border-pp-muted bg-white text-left">
         {/* Header row: Blocks 1–3 */}
         <div className="grid grid-cols-12">
           <Cell no="1" label="Approving CAA / Country" className="col-span-4">
@@ -164,12 +166,12 @@ function Form8130Preview() {
 /** FAA Form 8330-1 style Malfunction or Defect Report sections. */
 function Form8330Preview() {
   return (
-    <div className="overflow-hidden rounded-[4px] border border-[#3d3d3d] bg-[#E8EAED] p-3">
-      <p className="mb-2 text-center text-[10px] font-medium uppercase tracking-wide text-[#8d877e]">
+    <div className="overflow-hidden border border-pp-border-strong bg-[#E8EAED] p-3">
+      <p className="mb-2 text-center text-[10px] font-medium uppercase tracking-wide text-pp-muted">
         FAA Form 8330-1 · Malfunction or Defect Report (section coordinates)
       </p>
-      <div className="border border-[#8d877e] bg-white text-left">
-        <div className="border-b border-[#8d877e] bg-[#0a0a0a] px-2 py-1 text-center text-[10px] font-bold text-white">
+      <div className="border border-pp-muted bg-white text-left">
+        <div className="border-b border-pp-muted bg-pp-ink px-2 py-1 text-center text-[10px] font-bold text-pp-paper">
           MALFUNCTION OR DEFECT REPORT
         </div>
         <div className="grid grid-cols-2">
@@ -216,36 +218,36 @@ export default function SampleReportClient() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
-      <p className="mb-6 text-sm text-[#c8c2b8]">
+      <p className="mb-6 text-sm text-pp-secondary">
         Fictional certificate for demonstration. OCR discrepancy pins map to the same block
         coordinates shops see on standard FAA forms.
       </p>
 
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-mono text-2xl font-semibold text-white">
+          <h1 className="font-mono text-2xl font-semibold text-pp-text">
             DEMO-CERT-200 / SN-4402
           </h1>
-          <p className="mt-1 text-sm text-[#8d877e]">
+          <p className="mt-1 text-sm text-pp-muted">
             Ridgeline Aero Repair (fictional) · 2026-09-14
           </p>
         </div>
-        <div className="flex rounded-[4px] border border-[#2c2c2c] p-0.5">
+        <div className="flex border border-pp-border p-0.5">
           <button
             type="button"
             onClick={() => setForm("8130-3")}
-            className={`rounded-[4px] px-3 py-1.5 text-sm ${
-              form === "8130-3" ? "bg-[#171717] text-white" : "text-[#c8c2b8] hover:text-white"
-            }`}
+            className={`px-3 py-1.5 text-sm ${
+            form === "8130-3" ? "bg-pp-surface-2 text-pp-text" : "text-pp-secondary hover:text-pp-text"
+ }`}
           >
             Form 8130-3
           </button>
           <button
             type="button"
             onClick={() => setForm("8330-1")}
-            className={`rounded-[4px] px-3 py-1.5 text-sm ${
-              form === "8330-1" ? "bg-[#171717] text-white" : "text-[#c8c2b8] hover:text-white"
-            }`}
+            className={`px-3 py-1.5 text-sm ${
+            form === "8330-1" ? "bg-pp-surface-2 text-pp-text" : "text-pp-secondary hover:text-pp-text"
+ }`}
           >
             Form 8330-1
           </button>
@@ -256,42 +258,42 @@ export default function SampleReportClient() {
         {form === "8130-3" ? <Form8130Preview /> : <Form8330Preview />}
 
         <div className="space-y-4">
-          <section className="rounded-[4px] border border-[#3d3d3d] bg-[#111111] p-4">
-            <h2 className="text-sm font-semibold text-white">
+          <section className="border border-pp-border-strong bg-pp-surface p-4">
+            <h2 className="text-sm font-semibold text-pp-text">
               Review recommended ({findings.length} findings)
             </h2>
             <ol className="mt-3 space-y-2">
               {findings.map((f) => (
-                <li key={f.n} className="flex gap-3 text-sm text-white">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] bg-[#9F1239] text-[11px] font-bold text-white">
+                <li key={f.n} className="flex gap-3 text-sm text-pp-text">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center bg-pp-danger text-[11px] font-bold text-white">
                     {f.n}
                   </span>
                   <span>
-                    <span className="pp-track text-[#8d877e]">Blk {f.block}</span> · {f.text}
+                    <span className="pp-track text-pp-muted">Blk {f.block}</span> · {f.text}
                   </span>
                 </li>
               ))}
             </ol>
           </section>
 
-          <section className="rounded-[4px] border border-[#3d3d3d] bg-[#111111] p-4">
-            <h2 className="text-sm font-semibold text-white">Safety data matches (1)</h2>
-            <p className="mt-2 text-sm text-[#c8c2b8]">
+          <section className="border border-pp-border-strong bg-pp-surface p-4">
+            <h2 className="text-sm font-semibold text-pp-text">Safety data matches (1)</h2>
+            <p className="mt-2 text-sm text-pp-secondary">
               <span className="font-mono">AD TEST-AD-0002</span>: fictional directive for
               demonstration
             </p>
           </section>
 
           {form === "8130-3" && (
-            <table className="w-full border border-[#2c2c2c] text-sm">
+            <table className="w-full border border-pp-border text-sm">
               <tbody>
                 {fields8130.map(([k, v]) => (
-                  <tr key={k} className="border-b border-[#2c2c2c] last:border-0">
-                    <td className="w-44 p-2.5 text-[#c8c2b8]">{k}</td>
+                  <tr key={k} className="border-b border-pp-border last:border-0">
+                    <td className="w-44 p-2.5 text-pp-secondary">{k}</td>
                     <td
                       className={`p-2.5 ${
-                        v === "not found" || v === "No" ? "text-[#FFE4E6]" : "text-white"
-                      }`}
+                        v === "not found" || v === "No" ? "text-pp-danger" : "text-pp-text"
+ }`}
                     >
                       {v}
                     </td>
@@ -301,14 +303,14 @@ export default function SampleReportClient() {
             </table>
           )}
 
-          <p className="break-all font-mono text-[11px] text-[#8d877e]">
+          <p className="break-all font-mono text-[11px] text-pp-muted">
             File SHA-256:
             9f2c41d0a7e35b18c6d94f0e2a7b53c8d1e6f4a90b2c7d5e83f1a6b4c09d7e21
           </p>
 
-          <p className="text-xs text-[#8d877e]">
+          <p className="text-xs text-pp-muted">
             Automated records review only. Not an airworthiness determination. Safety-data matches
-            cover only sources imported into PartPassport.
+            cover only sources imported into SerialAV.
           </p>
 
           <div className="flex flex-wrap gap-2">

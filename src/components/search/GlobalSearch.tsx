@@ -103,7 +103,7 @@ export function GlobalSearch({ compact }: { compact?: boolean }) {
   }
 
   return (
-    <div ref={wrapRef} className={`relative ${compact ? "w-full max-w-xs" : "w-full max-w-md"}`}>
+    <div ref={wrapRef} className={`relative ${compact ?"w-full max-w-xs" :"w-full max-w-md"}`}>
       <form onSubmit={onSubmit}>
         <input
           className={inputCls}
@@ -119,17 +119,17 @@ export function GlobalSearch({ compact }: { compact?: boolean }) {
       </form>
       {open && hits.length > 0 && (
         <ul
-          className="absolute left-0 right-0 top-full z-50 mt-1 border border-[#2c2c2c] bg-[#0a0a0a] py-1"
+          className="absolute left-0 right-0 top-full z-50 mt-1 border border-pp-border bg-pp-bg py-1"
           role="listbox"
         >
           {hits.map((h) => (
             <li key={h.href + h.label}>
               <button
                 type="button"
-                className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-[#c8c2b8] hover:bg-[#111111] hover:text-white"
+                className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-pp-secondary hover:bg-pp-surface hover:text-pp-text"
                 onClick={() => go(h.href)}
               >
-                <span className="text-[10px] uppercase tracking-wider text-[#8d877e]">
+                <span className="w-8 shrink-0 text-xs text-pp-muted">
                   {h.kind === "tail" ? "Tail" : h.kind === "part" ? "Part" : "WO"}
                 </span>
                 {h.label}

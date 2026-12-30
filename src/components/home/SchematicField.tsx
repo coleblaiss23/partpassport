@@ -64,6 +64,9 @@ export default function SchematicField({ className = "" }: { className?: string 
     ro.observe(canvas);
     resize();
 
+    const css = (name: string, fallback: string) =>
+      getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+
     const draw = () => {
       if (!running) return;
       const r = canvas.getBoundingClientRect();
@@ -78,6 +81,11 @@ export default function SchematicField({ className = "" }: { className?: string 
       lastKey = key;
       ctx.clearRect(0, 0, w, h);
 
+      const text = css("--pp-text", "#0b0d0a");
+      const secondary = css("--pp-secondary", "#c8c2b8");
+      const border = css("--pp-border", "#2c2c2c");
+      const light = true;
+
       const wide = w > h * 1.05;
       const cx = w * (wide ? 0.68 : 0.5);
       const cy = h * (wide ? 0.5 : 0.34);
@@ -85,7 +93,7 @@ export default function SchematicField({ className = "" }: { className?: string 
       const spin = scroll * 0.0022;
 
       ctx.save();
-      ctx.strokeStyle = "rgba(142,138,132,0.07)";
+      ctx.strokeStyle = light ? "rgba(10,10,10,0.06)" : "rgba(142,138,132,0.07)";
       ctx.lineWidth = 1;
       const step = 56;
       for (let x = 0; x < w; x += step) {
@@ -105,25 +113,30 @@ export default function SchematicField({ className = "" }: { className?: string 
       ctx.save();
       ctx.translate(cx, cy);
 
-      ctx.strokeStyle = "rgba(200,194,184,0.28)";
+      ctx.strokeStyle = border;
+      ctx.globalAlpha = light ? 0.55 : 0.35;
       ctx.lineWidth = 1;
       ctx.setLineDash([3, 7]);
       ctx.beginPath();
       ctx.arc(0, 0, R * 0.92, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
 
-      ctx.strokeStyle = "rgba(200,194,184,0.45)";
+      ctx.strokeStyle = secondary;
+      ctx.globalAlpha = light ? 0.7 : 0.45;
       const frame = R * 1.16;
       const tick = Math.max(12, R * 0.08);
       cornerBracket(ctx, -frame, -frame, 1, 1, tick);
       cornerBracket(ctx, frame, -frame, -1, 1, tick);
       cornerBracket(ctx, frame, frame, -1, -1, tick);
       cornerBracket(ctx, -frame, frame, 1, -1, tick);
+      ctx.globalAlpha = 1;
 
       ctx.save();
       ctx.rotate(spin);
-      ctx.strokeStyle = "rgba(244,241,234,0.92)";
+      ctx.strokeStyle = text;
+      ctx.globalAlpha = light ? 0.88 : 0.92;
       ctx.lineWidth = 1.35;
       for (let i = 0; i < 3; i++) {
         ctx.save();
@@ -148,17 +161,7 @@ export default function SchematicField({ className = "" }: { className?: string 
       ctx.arc(0, 0, R * 0.035, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
-
-      ctx.font = "500 11px 'JetBrains Mono', ui-monospace, monospace";
-      ctx.fillStyle = "rgba(200,194,184,0.8)";
-      ctx.fillText("HUB", R * 0.24, -R * 0.02);
-      ctx.fillText("TIP ARC", R * 0.55, -R * 0.78);
-
       ctx.restore();
-
-      ctx.font = "500 11px 'JetBrains Mono', ui-monospace, monospace";
-      ctx.fillStyle = "rgba(141,135,126,0.9)";
-      ctx.fillText("PROP  ·  3 BLADE", 28, h - 18);
 
       raf = requestAnimationFrame(draw);
     };

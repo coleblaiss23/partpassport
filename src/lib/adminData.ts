@@ -1,8 +1,15 @@
 import { prisma } from "@/lib/prisma";
-import { PLAN_LIMITS, effectivePlan, monthStart, type PlanId } from "@/lib/planLimits";
+import {
+  PLAN_LIMITS,
+  effectivePlan,
+  isLifetimeComp,
+  monthStart,
+  type PlanId,
+} from "@/lib/planLimits";
 import { aiStatus } from "@/lib/extract";
 import { billingDevMockEnabled, stripeCheckoutConfigured } from "@/lib/billing";
 import { getAdminDevFlags } from "@/lib/adminFlags";
+import { adminFunnelSummary } from "@/lib/funnel";
 
 /** List prices used for estimated MRR (matches pricing page). */
 export const PLAN_MRR_USD: Record<PlanId, number> = {
@@ -12,36 +19,79 @@ export const PLAN_MRR_USD: Record<PlanId, number> = {
 };
 
 export async function adminOverviewMetrics() {
- const from = monthStart();
- const [activeOrgs, totalChecks, paidOrgs, checksThisMonth, leadsOpen] = await Promise.all([
- prisma.organization.count({ where: { active: true } }),
- prisma.certificateCheck.count(),
- prisma.organization.findMany({
- where: {
- active: true,
- plan: { in: ["STARTER", "PROFESSIONAL", "ENTERPRISE"] },
- OR: [{ subStatus: null }, { subStatus: { notIn: ["canceled", "unpaid", "incomplete_expired"] } }],
- },
- select: { plan: true, subStatus: true },
- }),
- prisma.certificateCheck.count({ where: { createdAt: { gte: from } } }),
- prisma.lead.count({ where: { status: { in: ["NEW", "OPEN"] } } }),
- ]);
+  const from = monthStart();
+  const [
+    activeOrgs,
+    totalChecks,
+    paidOrgs,
+    checksThisMonth,
+    leadsOpen,
+    publicChecksThisMonth,
+    failedUploadsThisMonth,
+    checksWithFlagsThisMonth,
+    lifetimeComps,
+    funnel,
+  ] = await Promise.all([
+    prisma.organization.count({ where: { active: true } }),
+    prisma.certificateCheck.count(),
+    prisma.organization.findMany({
+      where: {
+        active: true,
+        plan: { in: ["STARTER", "PROFESSIONAL", "ENTERPRISE"] },
+        OR: [{ subStatus: null }, { subStatus: { notIn: ["canceled", "unpaid", "incomplete_expired"] } }],
+      },
+      select: { plan: true, subStatus: true },
+    }),
+    prisma.certificateCheck.count({ where: { createdAt: { gte: from } } }),
+    prisma.lead.count({ where: { status: { in: ["NEW", "OPEN"] } } }),
+    prisma.publicCheckUsage.count({ where: { createdAt: { gte: from } } }),
+    prisma.documentUpload.count({
+      where: { status: "FAILED", createdAt: { gte: from } },
+    }),
+    prisma.certificateCheck.count({
+      where: {
+        createdAt: { gte: from },
+        NOT: { redFlags: "[]" },
+      },
+    }),
+    prisma.organization.count({
+      where: {
+        active: true,
+        OR: [
+          { subStatus: "lifetime" },
+          { subStatus: "comp" },
+          { subStatus: "complimentary" },
+        ],
+      },
+    }),
+    adminFunnelSummary(30),
+  ]);
 
- let mrr = 0;
- for (const o of paidOrgs) {
- const plan = effectivePlan(o);
- mrr += PLAN_MRR_USD[plan] ?? 0;
- }
+  let mrr = 0;
+  let paidTenants = 0;
+  for (const o of paidOrgs) {
+    if (isLifetimeComp(o)) continue;
+    const plan = effectivePlan(o);
+    mrr += PLAN_MRR_USD[plan] ?? 0;
+    paidTenants += 1;
+  }
 
- return {
- activeOrganizations: activeOrgs,
- certificatesScanned: totalChecks,
- checksThisMonth,
- estimatedMrrUsd: mrr,
- openLeads: leadsOpen,
- paidTenants: paidOrgs.length,
- };
+  return {
+    activeOrganizations: activeOrgs,
+    certificatesScanned: totalChecks,
+    checksThisMonth,
+    estimatedMrrUsd: mrr,
+    openLeads: leadsOpen,
+    paidTenants,
+    lifetimeComps,
+    publicChecksThisMonth,
+    failedUploadsThisMonth,
+    checksWithFlagsThisMonth,
+    requestsThisMonth: checksThisMonth + publicChecksThisMonth,
+    pricingAbandoned: funnel.abandonedPricingSessions,
+    pricingViews: funnel.pricingViewed,
+    checkoutStarts: funnel.checkoutStarted,
+  };
 }
 
 export async function adminSystemHealth() {
@@ -116,6 +166,7 @@ export async function adminTenantDirectory() {
  const limits = PLAN_LIMITS[plan];
  const checksUsed = checksMap.get(o.id) ?? 0;
  const regsUsed = regsMap.get(o.id) ?? 0;
+ const lifetime = isLifetimeComp(o);
  return {
  id: o.id,
  name: o.name,
@@ -128,6 +179,7 @@ export async function adminTenantDirectory() {
  createdAt: o.createdAt.toISOString(),
  currentPeriodEnd: o.currentPeriodEnd?.toISOString() ?? null,
  stripeCustomerId: o.stripeCustomerId,
+ lifetime,
  totals: { checks: o._count.checks, parts: o._count.parts },
  usage: {
  checks: checksUsed,
@@ -135,7 +187,7 @@ export async function adminTenantDirectory() {
  registrations: regsUsed,
  registrationsLimit: limits.registrations,
  },
- mrrUsd: PLAN_MRR_USD[plan] ?? 0,
+ mrrUsd: lifetime ? 0 : PLAN_MRR_USD[plan] ?? 0,
  };
  });
 }

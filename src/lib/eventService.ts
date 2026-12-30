@@ -3,6 +3,7 @@ import { Prisma, type Organization } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { computeEventHash } from "@/lib/hashChain";
 import { verifySignature } from "@/lib/signing";
+import { bumpOrgActivity } from "@/lib/orgActivity";
 import {
  evaluateLifeLimits,
  lifeLimitPayload,
@@ -121,7 +122,7 @@ export async function commitDraft(org: Organization, d: Draft, signature: unknow
  try { data = JSON.parse(d.data); } catch { return fail(400, "data is not valid JSON"); }
 
  try {
- return await prisma.$transaction(async (tx) => {
+ const result = await prisma.$transaction(async (tx) => {
  const base = {
  partId: d.partId, organizationId: org.id, seq: d.seq, eventType: d.eventType,
  timestamp: new Date(d.timestamp), prevEventHash: d.prevEventHash, eventHash: d.eventHash,
@@ -212,6 +213,16 @@ export async function commitDraft(org: Organization, d: Draft, signature: unknow
 
  return { status: 201, event };
  });
+ if (
+ result &&
+ typeof result === "object" &&
+ "status" in result &&
+ result.status === 201 &&
+ d.eventType === "CREATED"
+ ) {
+ void bumpOrgActivity(org.id, { partsRegistered: 1 }).catch(() => {});
+ }
+ return result;
  } catch (e) {
  if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return fail(409, "Conflict; prepare again");
  throw e;

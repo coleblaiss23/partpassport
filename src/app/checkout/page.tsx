@@ -59,8 +59,8 @@ function CheckoutForm() {
   if (success) {
     return (
       <Card className="space-y-4 text-center">
-        <h1 className="text-xl font-semibold text-white">You&apos;re on {planName}</h1>
-        <p className="text-sm text-[#c8c2b8]">
+        <h1 className="text-xl font-semibold text-pp-text">You&apos;re on {planName}</h1>
+        <p className="text-sm text-pp-secondary">
           {searchParams.get("dev") === "1"
             ? "Local billing mock applied this upgrade (no Stripe charge)."
             : "Your subscription is active."}
@@ -80,8 +80,8 @@ function CheckoutForm() {
   return (
     <div className="space-y-8">
       <div className="space-y-2 text-center">
-        <h1 className="text-2xl font-semibold text-white">Checkout</h1>
-        <p className="text-sm text-[#c8c2b8]">
+        <h1 className="text-2xl font-semibold text-pp-text">Checkout</h1>
+        <p className="text-sm text-pp-secondary">
           Confirm your plan below. Payment details stay on the next step — not mixed into the
           pricing matrix.
         </p>
@@ -90,11 +90,11 @@ function CheckoutForm() {
       <PricingMatrix mode="public" stripeReady />
 
       <Card className="mx-auto max-w-md space-y-4">
-        <h2 className="text-sm font-semibold text-white">Payment summary — {planName}</h2>
+        <h2 className="text-sm font-semibold text-pp-text">Payment summary — {planName}</h2>
         <form onSubmit={startCheckout} className="space-y-4">
           {needsName && (
             <div className="space-y-1">
-              <label className="text-xs font-medium text-[#c8c2b8]">
+              <label className="text-xs font-medium text-pp-secondary">
                 Company / Repair Station Name
               </label>
               <input
@@ -108,21 +108,21 @@ function CheckoutForm() {
               />
             </div>
           )}
-          {err && <p className="text-xs text-[#FFE4E6]">{err}</p>}
+          {err && <p className="text-xs text-pp-danger-fg">{err}</p>}
           <button type="submit" disabled={busy} className={`${btnPrimary} w-full text-base`}>
             {busy ? "Working…" : "Continue to payment"}
           </button>
         </form>
-        <p className="text-center text-xs text-[#8d877e]">
+        <p className="text-center text-xs text-pp-muted">
           No account yet?{" "}
           <Link
             href={`/signup?plan=${plan.toLowerCase()}`}
-            className="text-[#1F6B47] hover:underline"
+            className="text-pp-pass hover:underline"
           >
             Sign up
           </Link>
           {" · "}
-          <Link href="/billing" className="text-[#1F6B47] hover:underline">
+          <Link href="/billing" className="text-pp-pass hover:underline">
             Billing
           </Link>
         </p>
@@ -134,7 +134,7 @@ function CheckoutForm() {
 export default function CheckoutPage() {
   return (
     <main className="mx-auto max-w-5xl px-4 py-12">
-      <Suspense fallback={<Card className="p-6 text-sm text-[#c8c2b8]">Loading checkout…</Card>}>
+      <Suspense fallback={<Card className="p-6 text-sm text-pp-secondary">Loading checkout…</Card>}>
         <CheckoutForm />
       </Suspense>
     </main>

@@ -1,4 +1,4 @@
-import { Badge, Card } from "@/components/ui";
+import { Badge } from "@/components/ui";
 
 export type InvoiceRow = {
   id: string;
@@ -27,44 +27,40 @@ function money(cents: number, currency: string) {
 export function InvoicesTab({ items }: { items: InvoiceRow[] }) {
   if (items.length === 0) {
     return (
-      <Card>
-        <p className="text-sm text-[#c8c2b8]">
+      <div className="border border-pp-border bg-pp-bg p-5">
+        <p className="text-sm text-pp-secondary">
           No invoices linked to this aircraft. Work-order invoices will appear here once created.
         </p>
-      </Card>
+      </div>
     );
   }
 
   return (
-    <Card className="overflow-x-auto">
-      <table className="w-full text-left text-sm">
-        <thead className="text-xs text-[#8d877e]">
+    <div className="pp-table-shell overflow-x-auto">
+      <table className="pp-table">
+        <thead>
           <tr>
-            <th className="pb-2 font-medium">Invoice</th>
-            <th className="pb-2 font-medium">Amount</th>
-            <th className="pb-2 font-medium">Status</th>
-            <th className="pb-2 font-medium">Date</th>
+            <th>Invoice</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Date</th>
           </tr>
         </thead>
         <tbody>
           {items.map((row) => (
-            <tr key={row.id} className="border-t border-[#2c2c2c]">
-              <td className="pp-track py-2 pr-3 font-medium text-white">{row.number}</td>
-              <td className="pp-track py-2 pr-3 text-[#c8c2b8]">
-                {money(row.amountCents, row.currency)}
-              </td>
-              <td className="py-2 pr-3">
+            <tr key={row.id}>
+              <td className="pp-track font-medium text-pp-text">{row.number}</td>
+              <td className="pp-num">{money(row.amountCents, row.currency)}</td>
+              <td>
                 <Badge tone={TONE[row.paymentStatus]}>
                   {row.paymentStatus.replace("_", " ")}
                 </Badge>
               </td>
-              <td className="pp-track py-2 text-[#c8c2b8]">
-                {new Date(row.createdAt).toLocaleDateString()}
-              </td>
+              <td className="pp-num">{new Date(row.createdAt).toLocaleDateString()}</td>
             </tr>
           ))}
         </tbody>
       </table>
-    </Card>
+    </div>
   );
 }

@@ -36,17 +36,17 @@ export function TailDashboard({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[10px] uppercase tracking-wider text-[#8d877e]">
-            <Link href="/dashboard/fleet" className="hover:text-white">
+          <p className="text-xs text-pp-muted">
+            <Link href="/dashboard/fleet" className="hover:text-pp-text">
               Fleet
             </Link>
             {" / "}
             Tail
           </p>
-          <h1 className="pp-track mt-1 text-3xl font-semibold tracking-tight text-white">
+          <h1 className="pp-track mt-1 text-3xl font-semibold tracking-tight text-pp-text">
             {aircraft.tailNumber}
           </h1>
-          <p className="mt-1 text-sm text-[#c8c2b8]">
+          <p className="mt-1 text-sm text-pp-secondary">
             {aircraft.make} {aircraft.model}
             {aircraft.year != null ? ` · ${aircraft.year}` : ""}
           </p>
@@ -57,7 +57,7 @@ export function TailDashboard({
       </div>
 
       <div
-        className="inline-flex flex-wrap gap-1 rounded-[4px] border border-[#2c2c2c] bg-[#111111] p-1"
+        className="inline-flex flex-wrap gap-1 border border-pp-border bg-pp-surface p-1"
         role="tablist"
       >
         {TABS.map((t) => (
@@ -67,9 +67,9 @@ export function TailDashboard({
             role="tab"
             aria-selected={tab === t.id}
             onClick={() => setTab(t.id)}
-            className={`rounded-[4px] px-3 py-1.5 text-sm ${
-              tab === t.id ? "bg-[#171717] text-white" : "text-[#c8c2b8] hover:text-white"
-            }`}
+            className={`px-3 py-1.5 text-sm ${
+ tab === t.id ?"bg-pp-surface-2 text-pp-text" :"text-pp-secondary hover:text-pp-text"
+ }`}
           >
             {t.label}
           </button>

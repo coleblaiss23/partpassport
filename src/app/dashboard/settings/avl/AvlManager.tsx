@@ -216,10 +216,10 @@ export function AvlManager({ initialVendors }: { initialVendors: Vendor[] }) {
   return (
     <div className="space-y-8">
       <Card className="space-y-4">
-        <h2 className="text-lg font-medium text-white">Add approved repair station</h2>
+        <h2 className="text-lg font-medium text-pp-text">Add approved repair station</h2>
         <form onSubmit={handleAdd} className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-[#c8c2b8]">Vendor name</label>
+            <label className="text-xs font-medium text-pp-secondary">Vendor name</label>
             <input
               required
               value={supplierName}
@@ -229,7 +229,7 @@ export function AvlManager({ initialVendors }: { initialVendors: Vendor[] }) {
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-[#c8c2b8]">Cert number</label>
+            <label className="text-xs font-medium text-pp-secondary">Cert number</label>
             <input
               required
               value={certificateNumber}
@@ -239,7 +239,7 @@ export function AvlManager({ initialVendors }: { initialVendors: Vendor[] }) {
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-[#c8c2b8]">Expiration date</label>
+            <label className="text-xs font-medium text-pp-secondary">Expiration date</label>
             <input
               type="date"
               value={expiresAt}
@@ -248,7 +248,7 @@ export function AvlManager({ initialVendors }: { initialVendors: Vendor[] }) {
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-[#c8c2b8]">Ratings</label>
+            <label className="text-xs font-medium text-pp-secondary">Ratings</label>
             <input
               value={ratings}
               onChange={(e) => setRatings(e.target.value)}
@@ -257,7 +257,7 @@ export function AvlManager({ initialVendors }: { initialVendors: Vendor[] }) {
             />
           </div>
           <div className="space-y-1.5 sm:col-span-2">
-            <label className="text-xs font-medium text-[#c8c2b8]">Notes (optional)</label>
+            <label className="text-xs font-medium text-pp-secondary">Notes (optional)</label>
             <input
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
@@ -269,8 +269,8 @@ export function AvlManager({ initialVendors }: { initialVendors: Vendor[] }) {
             <button type="submit" disabled={isPending} className={btnPrimary}>
               {isPending ? "Adding…" : "Add to AVL"}
             </button>
-            {error && <p className="text-sm text-[#FFE4E6]">{error}</p>}
-            {success && <p className="text-sm text-[#1F6B47]">{success}</p>}
+            {error && <p className="text-sm text-pp-danger-fg">{error}</p>}
+            {success && <p className="text-sm text-pp-pass">{success}</p>}
           </div>
         </form>
       </Card>
@@ -278,8 +278,8 @@ export function AvlManager({ initialVendors }: { initialVendors: Vendor[] }) {
       <Card className="space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg font-medium text-white">Bulk import (CSV / Excel export)</h2>
-            <p className="mt-1 text-sm text-[#c8c2b8]">
+            <h2 className="text-lg font-medium text-pp-text">Bulk import (CSV / Excel export)</h2>
+            <p className="mt-1 text-sm text-pp-secondary">
               Map columns: Vendor Name, Cert Number, Expiration Date, Ratings. Save Excel as CSV
               before upload.
             </p>
@@ -292,9 +292,9 @@ export function AvlManager({ initialVendors }: { initialVendors: Vendor[] }) {
             Download template
           </a>
         </div>
-        <label className="flex cursor-pointer flex-col items-center justify-center gap-1 border-2 border-dashed border-[#2c2c2c] p-6 text-center hover:border-[#c8c2b8]">
-          <span className="text-sm font-medium text-white">Drop CSV or click to browse</span>
-          <span className="text-xs text-[#8d877e]">.csv from Excel / Google Sheets</span>
+        <label className="flex cursor-pointer flex-col items-center justify-center gap-1 border-2 border-dashed border-pp-border p-6 text-center hover:border-pp-secondary">
+          <span className="text-sm font-medium text-pp-text">Drop CSV or click to browse</span>
+          <span className="text-xs text-pp-muted">.csv from Excel / Google Sheets</span>
           <input
             type="file"
             accept=".csv,text/csv"
@@ -308,13 +308,13 @@ export function AvlManager({ initialVendors }: { initialVendors: Vendor[] }) {
         </label>
         {importPreview && (
           <div className="space-y-3">
-            <p className="text-sm text-[#c8c2b8]">
-              Preview: <span className="text-white">{importPreview.length}</span> vendors ready to
+            <p className="text-sm text-pp-secondary">
+              Preview: <span className="text-pp-text">{importPreview.length}</span> vendors ready to
               import
             </p>
-            <div className="max-h-48 overflow-auto border border-[#2c2c2c]">
+            <div className="max-h-48 overflow-auto border border-pp-border">
               <table className="w-full text-left text-xs">
-                <thead className="sticky top-0 bg-[#111111] text-[#8d877e]">
+                <thead className="sticky top-0 bg-pp-surface text-pp-muted">
                   <tr>
                     <th className="px-3 py-2">Vendor</th>
                     <th className="px-3 py-2">Cert</th>
@@ -324,11 +324,11 @@ export function AvlManager({ initialVendors }: { initialVendors: Vendor[] }) {
                 </thead>
                 <tbody>
                   {importPreview.slice(0, 50).map((r, i) => (
-                    <tr key={`${r.certificateNumber}-${i}`} className="border-t border-[#2c2c2c]">
-                      <td className="px-3 py-1.5 text-white">{r.supplierName}</td>
-                      <td className="pp-track px-3 py-1.5 text-[#c8c2b8]">{r.certificateNumber}</td>
-                      <td className="px-3 py-1.5 text-[#c8c2b8]">{r.expiresAt ?? "—"}</td>
-                      <td className="px-3 py-1.5 text-[#c8c2b8]">{r.ratings ?? "—"}</td>
+                    <tr key={`${r.certificateNumber}-${i}`} className="border-t border-pp-border">
+                      <td className="px-3 py-1.5 text-pp-text">{r.supplierName}</td>
+                      <td className="pp-track px-3 py-1.5 text-pp-secondary">{r.certificateNumber}</td>
+                      <td className="px-3 py-1.5 text-pp-secondary">{r.expiresAt ?? "—"}</td>
+                      <td className="px-3 py-1.5 text-pp-secondary">{r.ratings ?? "—"}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -348,51 +348,51 @@ export function AvlManager({ initialVendors }: { initialVendors: Vendor[] }) {
             </div>
           </div>
         )}
-        {importMsg && <p className="text-sm text-[#1F6B47]">{importMsg}</p>}
+        {importMsg && <p className="text-sm text-pp-pass">{importMsg}</p>}
       </Card>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-medium text-white">
-          Active vendors <span className="text-[#8d877e]">({active.length})</span>
+        <h2 className="text-lg font-medium text-pp-text">
+          Active vendors <span className="text-pp-muted">({active.length})</span>
         </h2>
         {active.length === 0 ? (
           <Card>
-            <p className="text-sm text-[#c8c2b8]">
+            <p className="text-sm text-pp-secondary">
               No active vendors yet. Add or bulk-import approved repair stations above.
             </p>
           </Card>
         ) : (
-          <div className="overflow-hidden rounded-[4px] border border-[#2c2c2c]">
-            <table className="w-full text-sm">
-              <thead className="bg-[#111111] text-left text-xs uppercase tracking-wider text-[#8d877e]">
+          <div className="pp-table-shell overflow-x-auto">
+            <table className="pp-table">
+              <thead>
                 <tr>
-                  <th className="px-4 py-3">Vendor</th>
-                  <th className="px-4 py-3">Cert #</th>
-                  <th className="px-4 py-3">Expires</th>
-                  <th className="px-4 py-3">Ratings</th>
-                  <th className="px-4 py-3"></th>
+                  <th>Vendor</th>
+                  <th>Cert #</th>
+                  <th>Expires</th>
+                  <th>Ratings</th>
+                  <th></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#2c2c2c]">
+              <tbody>
                 {active.map((v) => (
-                  <tr key={v.id} className="bg-[#0a0a0a]">
-                    <td className="px-4 py-3 font-medium text-white">{v.supplierName}</td>
-                    <td className="pp-track px-4 py-3 text-[#c8c2b8]">{v.certificateNumber}</td>
+                  <tr key={v.id}>
+                    <td className="font-medium text-pp-text">{v.supplierName}</td>
+                    <td className="pp-num">{v.certificateNumber}</td>
                     <td
-                      className={`px-4 py-3 ${
-                        expired(v.expiresAt) ? "text-[#FFE4E6]" : "text-[#c8c2b8]"
-                      }`}
+                      className={
+                        expired(v.expiresAt) ? "text-pp-danger-fg" : "pp-num"
+                      }
                     >
                       {fmtDate(v.expiresAt)}
                       {expired(v.expiresAt) ? " · expired" : ""}
                     </td>
-                    <td className="px-4 py-3 text-[#c8c2b8]">{v.ratings || "—"}</td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="text-pp-secondary">{v.ratings || "—"}</td>
+                    <td className="text-right">
                       <button
                         type="button"
                         onClick={() => handleDeactivate(v.id)}
                         disabled={isPending}
-                        className="text-xs text-[#FFE4E6] hover:underline"
+                        className="text-xs text-pp-danger-fg hover:underline"
                       >
                         Deactivate
                       </button>
@@ -407,17 +407,17 @@ export function AvlManager({ initialVendors }: { initialVendors: Vendor[] }) {
 
       {inactive.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-lg font-medium text-[#c8c2b8]">
-            Inactive <span className="text-[#8d877e]">({inactive.length})</span>
+          <h2 className="text-lg font-medium text-pp-secondary">
+            Inactive <span className="text-pp-muted">({inactive.length})</span>
           </h2>
-          <div className="overflow-hidden rounded-[4px] border border-[#2c2c2c]">
-            <table className="w-full text-sm opacity-60">
-              <tbody className="divide-y divide-[#2c2c2c]">
+          <div className="pp-table-shell overflow-x-auto opacity-60">
+            <table className="pp-table">
+              <tbody>
                 {inactive.map((v) => (
                   <tr key={v.id}>
-                    <td className="px-4 py-2.5 text-[#c8c2b8]">{v.supplierName}</td>
-                    <td className="pp-track px-4 py-2.5 text-[#8d877e]">{v.certificateNumber}</td>
-                    <td className="px-4 py-2.5 text-[#8d877e]">Inactive</td>
+                    <td className="text-pp-secondary">{v.supplierName}</td>
+                    <td className="pp-num">{v.certificateNumber}</td>
+                    <td className="text-pp-muted">Inactive</td>
                   </tr>
                 ))}
               </tbody>

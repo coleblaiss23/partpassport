@@ -111,9 +111,16 @@ export function normalizePlanId(raw: string | null | undefined): PlanId {
   return mapped ?? "STARTER";
 }
 
+/** Owner-granted lifelong free / complimentary membership (no Stripe charge). */
+export function isLifetimeComp(org: { subStatus?: string | null }): boolean {
+  const s = (org.subStatus ?? "").toLowerCase();
+  return s === "lifetime" || s === "comp" || s === "complimentary";
+}
+
 /** A lapsed paid subscription falls back to Starter limits (trial may still apply). */
 export function effectivePlan(org: { plan?: string | null; subStatus?: string | null }): PlanId {
   const plan = normalizePlanId(org.plan);
+  if (isLifetimeComp(org)) return plan;
   if (plan !== "STARTER" && ["canceled", "unpaid", "incomplete_expired"].includes(org.subStatus ?? "")) {
     return "STARTER";
   }

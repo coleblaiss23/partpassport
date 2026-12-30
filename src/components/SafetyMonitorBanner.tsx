@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { bannerFail, bannerWarn, Card } from "@/components/ui";
+import { bannerFail, bannerNeutral, bannerWarn } from "@/components/ui";
 
 export type SafetyAlertRow = {
   id: string;
@@ -15,18 +15,18 @@ export type SafetyAlertRow = {
 export function SafetyMonitorBanner({ alerts }: { alerts: SafetyAlertRow[] }) {
   if (alerts.length === 0) {
     return (
-      <Card className="flex flex-wrap items-center justify-between gap-3 border-[#1F6B47] bg-[#14281F]">
+      <div className={`${bannerNeutral} flex flex-wrap items-center justify-between gap-3`}>
         <div>
-          <p className="text-sm font-medium text-white">UPN / AD monitoring</p>
-          <p className="mt-0.5 text-xs text-[#c8c2b8]">
+          <p className="text-sm font-medium text-pp-text">UPN / AD monitoring</p>
+          <p className="mt-0.5 text-xs text-pp-secondary">
             No open Unapproved Parts Notifications or Airworthiness Directives match parts in your
             custody.
           </p>
         </div>
-        <Link href="/dashboard/compliance" className="text-xs text-[#D8F3E7] hover:underline">
+        <Link href="/dashboard/compliance" className="text-xs text-pp-pass hover:underline">
           Compliance center →
         </Link>
-      </Card>
+      </div>
     );
   }
 
@@ -38,7 +38,7 @@ export function SafetyMonitorBanner({ alerts }: { alerts: SafetyAlertRow[] }) {
     <div className={shell}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-sm font-semibold text-white">
+          <p className="text-sm font-semibold text-pp-text">
             FAA UPN / AD alerts · {alerts.length} open
             {upn ? ` · ${upn} UPN` : ""}
             {ad ? ` · ${ad} AD` : ""}
@@ -49,7 +49,7 @@ export function SafetyMonitorBanner({ alerts }: { alerts: SafetyAlertRow[] }) {
                 <span className="pp-track font-medium">
                   {a.source} {a.referenceId}
                 </span>
-                <span className="text-[#c8c2b8]">
+                <span className="text-pp-secondary">
                   {" "}
                   · {a.partNumber} — {a.description}
                 </span>
@@ -57,7 +57,7 @@ export function SafetyMonitorBanner({ alerts }: { alerts: SafetyAlertRow[] }) {
             ))}
           </ul>
         </div>
-        <Link href="/dashboard/compliance" className="shrink-0 text-xs text-white hover:underline">
+        <Link href="/dashboard/compliance" className="shrink-0 text-xs text-pp-text hover:underline">
           View all →
         </Link>
       </div>

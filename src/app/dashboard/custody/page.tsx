@@ -5,7 +5,7 @@ import { safeCustodyParts } from "@/lib/mroQueries";
 import { Card } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Custody | PartPassport" };
+export const metadata = { title: "Custody | SerialAV" };
 
 export default async function CustodyPage() {
   const org = await getSessionOrg();
@@ -23,7 +23,7 @@ export default async function CustodyPage() {
     <>
       {loadError && (
         <div className="mx-auto max-w-6xl px-4 pt-6">
-          <Card className="border-[#B45309] bg-[#1C1408] text-sm text-[#FFEDD5]">
+          <Card className="border-[#B45309] bg-pp-warn-bg text-sm text-pp-warn-fg">
             Could not load custody shelves. {loadError}
           </Card>
         </div>

@@ -1,13 +1,17 @@
 import { createHash, randomUUID } from "crypto";
-import { mkdir, writeFile } from "fs/promises";
-import path from "path";
 import { NextResponse } from "next/server";
 import { getSessionOrg } from "@/lib/sessionOrg";
 import { prisma } from "@/lib/prisma";
 import { canUseFeature } from "@/lib/planLimits";
+import { getStorage, storageUnavailableReason } from "@/lib/storage";
+import { bumpOrgActivity } from "@/lib/orgActivity";
+import { captureServerError } from "@/lib/sentryReport";
+import { serverLog } from "@/lib/serverLog";
 import type { DocumentKind } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+export const maxDuration = 60;
 
 const KINDS: DocumentKind[] = ["LOGBOOK", "INVOICE", "CERTIFICATE", "OTHER"];
 const ALLOWED = new Set([
@@ -46,13 +50,18 @@ export async function POST(request: Request) {
   const org = await getSessionOrg();
   if (!org) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+  const unavailable = storageUnavailableReason();
+  if (unavailable) {
+    return NextResponse.json({ error: unavailable }, { status: 503 });
+  }
+
   if (!canUseFeature(org, "ocrUploads")) {
     return NextResponse.json(
       {
         error:
           "Logbook / invoice OCR scanning requires Professional or Enterprise. Upgrade at /pricing.",
       },
-      { status: 402 },
+      { status: 402 }
     );
   }
 
@@ -68,7 +77,7 @@ export async function POST(request: Request) {
   if (!ALLOWED.has(mimeType) && !file.name.toLowerCase().endsWith(".pdf")) {
     return NextResponse.json(
       { error: "Only PDF or image uploads are supported" },
-      { status: 400 },
+      { status: 400 }
     );
   }
 
@@ -88,9 +97,21 @@ export async function POST(request: Request) {
   const id = randomUUID();
   const safeName = file.name.replace(/[^\w.\-]+/g, "_").slice(0, 120);
   const storageKey = `uploads/${org.id}/${id}-${safeName}`;
-  const abs = path.join(process.cwd(), ".data", storageKey);
-  await mkdir(path.dirname(abs), { recursive: true });
-  await writeFile(abs, buf);
+
+  try {
+    await getStorage().put(storageKey, buf, mimeType);
+  } catch (e) {
+    serverLog("storage_error", {
+      organizationId: org.id,
+      message: e instanceof Error ? e.message.slice(0, 200) : "unknown",
+    });
+    void captureServerError(e, {
+      organizationId: org.id,
+      tags: { area: "storage" },
+      request,
+    });
+    return NextResponse.json({ error: "Could not store file" }, { status: 502 });
+  }
 
   const upload = await prisma.documentUpload.create({
     data: {
@@ -106,6 +127,7 @@ export async function POST(request: Request) {
       sha256,
     },
   });
+  void bumpOrgActivity(org.id, { certificateUploads: 1 }).catch(() => {});
 
   return NextResponse.json(
     {
@@ -118,6 +140,6 @@ export async function POST(request: Request) {
         createdAt: upload.createdAt.toISOString(),
       },
     },
-    { status: 201 },
+    { status: 201 }
   );
 }

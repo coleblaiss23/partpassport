@@ -93,22 +93,22 @@ export default function PartForm({ initial }: { initial: Initial }) {
  />
  </Field>
 
- <p className="text-xs text-[#8d877e]">
- New parts enter <span className="text-white">Quarantine</span> custody. Assign to Serviceable
+ <p className="text-xs text-pp-muted">
+ New parts enter <span className="text-pp-text">Quarantine</span> custody. Assign to Serviceable
  shelf from Operations → Custody after inspection.
  </p>
 
- <div className="border border-[#2c2c2c] bg-[#0a0a0a] p-3 space-y-3">
- <label className="flex items-center gap-2 text-sm text-white">
+ <div className="border border-pp-border bg-pp-bg p-3 space-y-3">
+ <label className="flex items-center gap-2 text-sm text-pp-text">
  <input
  type="checkbox"
  checked={f.isLifeLimited}
  onChange={(e) => setF({ ...f, isLifeLimited: e.target.checked })}
- className="border-[#2c2c2c]"
+ className="border-pp-border"
  />
  Life-limited / serialized assembly (track time &amp; cycles)
  </label>
- <p className="text-xs text-[#8d877e]">
+ <p className="text-xs text-pp-muted">
  Component genealogy: record total time and cycles so expired units cannot be
  recorded as installed.
  </p>
@@ -159,17 +159,17 @@ export default function PartForm({ initial }: { initial: Initial }) {
  </div>
 
  {err && (
- <p className="border border-[#9F1239] bg-[#1A0A10] p-3 text-sm text-[#FFE4E6]">{err}</p>
+ <p className="border border-pp-danger bg-pp-danger-bg p-3 text-sm text-pp-danger-fg">{err}</p>
  )}
  <button className={btnPrimary} disabled={busy}>
  {busy ? "Signing…" : "Register and sign passport"}
  </button>
  </form>
  {done && (
- <div className="mt-5 space-y-3 border-t border-[#2c2c2c] pt-4">
- <p className="text-sm text-white">Passport registered and signed.</p>
- <p className="break-all text-xs text-[#c8c2b8]">
- Part ID: <span className="pp-track text-white">{done.id}</span>
+ <div className="mt-5 space-y-3 border-t border-pp-border pt-4">
+ <p className="text-sm text-pp-text">Passport registered and signed.</p>
+ <p className="break-all text-xs text-pp-secondary">
+ Part ID: <span className="pp-track text-pp-text">{done.id}</span>
  </p>
  <div className="flex flex-wrap gap-2">
  <Link href={done.verify} className={btnPrimary}>

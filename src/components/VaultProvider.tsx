@@ -3,7 +3,12 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { decryptPrivateKey, encryptPrivateKey, privateKeyMatches, type VaultBlob } from "@/lib/keyVault";
 import { makeSigner, prepareSignCommit } from "@/lib/signedFlow";
 
-type Org = { id: string; name: string; publicKey: string };
+type Org = {
+  id: string;
+  name: string;
+  publicKey: string;
+  signingKeyConfirmedAt?: string | null;
+};
 type Ctx = {
  ready: boolean; org: Org | null; hasVault: boolean; unlocked: boolean;
  connect: (apiKey: string, privateKey: string, passphrase: string) => Promise<void>;

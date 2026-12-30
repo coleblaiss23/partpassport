@@ -108,15 +108,15 @@ export default function EventForm({ partId }: { partId?: string }) {
  />
  </Field>
  {err && (
- <p className="border border-[#9F1239] bg-[#1A0A10] p-3 text-sm text-[#FFE4E6]">{err}</p>
+ <p className="border border-pp-danger bg-pp-danger-bg p-3 text-sm text-pp-danger-fg">{err}</p>
  )}
  <button className={btnPrimary} disabled={busy}>
  {busy ? "Signing…" : "Add event"}
  </button>
  </form>
  {ok && (
- <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#2c2c2c] pt-4">
- <p className="text-sm text-white">Event signed and added to the part&apos;s history.</p>
+ <div className="mt-5 flex items-center justify-between gap-3 border-t border-pp-border pt-4">
+ <p className="text-sm text-pp-text">Event signed and added to the part&apos;s history.</p>
  <Link href="/dashboard" className={btnSecondary}>
  Back to dashboard
  </Link>

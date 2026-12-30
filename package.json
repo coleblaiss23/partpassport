@@ -1,5 +1,5 @@
 {
-  "name": "part-passport",
+  "name": "serialav",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -17,18 +17,26 @@
     "seed:demo": "tsx --env-file=.env scripts/seed-demo.ts",
     "doctor": "tsx --env-file=.env scripts/doctor.ts",
     "smoke": "tsx --env-file=.env scripts/smoke.ts",
+    "happy-path": "tsx --env-file=.env scripts/happy-path.ts",
     "seed:bulk": "tsx --env-file=.env scripts/seed-bulk.ts",
     "loadtest": "tsx --env-file=.env scripts/loadtest.ts",
     "org:verify": "tsx --env-file=.env scripts/verify-org.ts",
-    "check": "npm run lint && npm run typecheck && npm run test:run",
+    "ui:audit": "node scripts/ui-audit.mjs",
+    "check": "npm run lint && npm run typecheck && npm run test:run && npm run ui:audit",
+    "vercel-build": "prisma migrate deploy && next build",
     "org:plan": "tsx --env-file=.env scripts/set-plan.ts",
     "org:list": "tsx --env-file=.env scripts/list-orgs.ts",
-    "leads": "tsx --env-file=.env scripts/leads.ts"
+    "leads": "tsx --env-file=.env scripts/leads.ts",
+    "synth:8130": "tsx --env-file=.env scripts/synth-8130-batch.ts",
+    "corrections:export": "tsx --env-file=.env scripts/export-corrections.ts",
+    "org:chain": "tsx --env-file=.env scripts/verify-org-chain.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.127.0",
+    "@aws-sdk/client-s3": "^3.1152.0",
     "@napi-rs/canvas": "^1.0.9",
     "@prisma/client": "^5.0.0",
+    "@sentry/nextjs": "^11.8.0",
     "geist": "^1.7.2",
     "next": "^15.5.25",
     "pdf-lib": "^1.17.1",

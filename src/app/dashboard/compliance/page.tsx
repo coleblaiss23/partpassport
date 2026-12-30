@@ -7,7 +7,7 @@ import { safeComplianceBundle } from "@/lib/mroQueries";
 import { Card } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Compliance | PartPassport" };
+export const metadata = { title: "Compliance | SerialAV" };
 
 export default async function CompliancePage() {
   const org = await getSessionOrg();
@@ -33,7 +33,7 @@ export default async function CompliancePage() {
     <div className="space-y-6">
       <div className="mx-auto max-w-4xl space-y-4 px-4 pt-8">
         {error && (
-          <Card className="border-[#B45309] bg-[#1C1408] text-sm text-[#FFEDD5]">{error}</Card>
+          <Card className="border-[#B45309] bg-pp-warn-bg text-sm text-pp-warn-fg">{error}</Card>
         )}
         <SafetyMonitorBanner alerts={alerts} />
       </div>

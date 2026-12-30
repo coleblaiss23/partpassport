@@ -49,23 +49,23 @@ export function RecordsManager({
 
  return (
  <div className="space-y-8">
- {err && <p className="text-sm text-[#FFE4E6]">{err}</p>}
+ {err && <p className="text-sm text-pp-danger-fg">{err}</p>}
 
  <section className="space-y-3">
  <div className="flex flex-wrap items-center justify-between gap-2">
- <h2 className="text-base font-semibold text-white">Certificate checks ({checks.length})</h2>
+ <h2 className="text-base font-semibold text-pp-text">Certificate checks ({checks.length})</h2>
  {checks.length > 0 && (
  <div className="flex flex-wrap items-center gap-2">
  <input
  value={clearConfirm}
  onChange={(e) => setClearConfirm(e.target.value)}
  placeholder='Type DELETE CHECKS'
- className="rounded border border-[#3d3d3d] bg-[#111111] px-2 py-1 text-xs text-white"
+ className="border border-pp-border-strong bg-pp-surface px-2 py-1 text-xs text-pp-text"
  />
  <button
  type="button"
  disabled={busy !== null || clearConfirm !== "DELETE CHECKS"}
- className={`${btnSecondary} text-xs text-[#FFE4E6] disabled:opacity-40`}
+ className={`${btnSecondary} text-xs text-pp-danger-fg disabled:opacity-40`}
  onClick={() => {
  if (!ask("Clear all certificate checks for this organization?")) return;
  void del("/api/certificates", "clear-checks", { confirm: "DELETE CHECKS" });
@@ -77,16 +77,16 @@ export function RecordsManager({
  )}
  </div>
  {checks.length === 0 ? (
- <p className="text-sm text-[#c8c2b8]">No certificate checks yet.</p>
+ <p className="text-sm text-pp-secondary">No certificate checks yet.</p>
  ) : (
- <ul className="divide-y divide-[#2c2c2c] rounded border border-[#2c2c2c]">
+ <ul className="divide-y divide-pp-border border border-pp-border">
  {checks.map((c) => (
  <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
  <div>
- <Link href={`/report/${c.id}`} className="text-white hover:text-[#1F6B47]">
+ <Link href={`/report/${c.id}`} className="text-pp-text hover:text-pp-pass">
  {c.fileName}
  </Link>
- <span className="ml-2 text-xs text-[#8d877e]">
+ <span className="ml-2 text-xs text-pp-muted">
  {c.createdAt.slice(0, 10)}
  {c.findings ? ` · ${c.findings} findings` : ""}
  </span>
@@ -94,7 +94,7 @@ export function RecordsManager({
  <button
  type="button"
  disabled={busy !== null}
- className="text-xs text-[#FFE4E6] hover:text-[#FFE4E6] disabled:opacity-40"
+ className="text-xs text-pp-danger-fg hover:text-pp-danger-fg disabled:opacity-40"
  onClick={() => {
  if (!ask(`Delete check “${c.fileName}”?`)) return;
  void del(`/api/certificates/${c.id}`, c.id);
@@ -109,27 +109,27 @@ export function RecordsManager({
  </section>
 
  <section className="space-y-3">
- <h2 className="text-base font-semibold text-white">Parts in custody ({parts.length})</h2>
+ <h2 className="text-base font-semibold text-pp-text">Parts in custody ({parts.length})</h2>
  {parts.length === 0 ? (
- <p className="text-sm text-[#c8c2b8]">No parts in custody.</p>
+ <p className="text-sm text-pp-secondary">No parts in custody.</p>
  ) : (
- <ul className="divide-y divide-[#2c2c2c] rounded border border-[#2c2c2c]">
+ <ul className="divide-y divide-pp-border border border-pp-border">
  {parts.map((p) => (
  <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
  <div>
  <Link
  href={`/verify/${encodeURIComponent(p.partNumber)}/${encodeURIComponent(p.serialNumber)}`}
- className="font-mono text-[#1F6B47] hover:underline"
+ className="font-mono text-pp-pass hover:underline"
  >
  {p.partNumber} / {p.serialNumber}
  </Link>
- {p.description && <span className="ml-2 text-xs text-[#8d877e]">{p.description}</span>}
- {p.scrapped && <span className="ml-2 text-xs text-[#FFE4E6]">scrapped</span>}
+ {p.description && <span className="ml-2 text-xs text-pp-muted">{p.description}</span>}
+ {p.scrapped && <span className="ml-2 text-xs text-pp-danger-fg">scrapped</span>}
  </div>
  <button
  type="button"
  disabled={busy !== null}
- className="text-xs text-[#FFE4E6] hover:text-[#FFE4E6] disabled:opacity-40"
+ className="text-xs text-pp-danger-fg hover:text-pp-danger-fg disabled:opacity-40"
  onClick={() => {
  if (
  !ask(

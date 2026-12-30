@@ -52,6 +52,7 @@ bulk-sample.json
 
 bulk-credentials.json
 bulk-sample.json
+test-data/synth-8130/
 
 # local document upload storage
 .data/
